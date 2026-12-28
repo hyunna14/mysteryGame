@@ -19,38 +19,15 @@ const items=[
  ['인화기','사진 인화','현상액이 아직 따뜻하다.'],
  ['사진 줄','사진 뒤집기','집게에 걸린 사진 뒷면마다 작은 번호가 있다.']
 ]
-const duration=150
-function objectAt(x,y){
- let r=room(x,y)
- if(r>=6)return -1
- return [0,1,2].map(k=>r*3+k).find(o=>{let [a,b]=spot(o);return Math.abs(a-x)<=1&&Math.abs(b-y)<=1})??-1
-}
-function spot(o){return [Math.floor(o/3)*11+2+(o%3)*3,2]}
-
 const roles=[['한서윤','피아니스트','도진이 내 곡을 훔쳤다. 원본을 되찾으러 왔다.'],['윤태오','사진사','도진의 밀수 사진을 비싸게 팔 생각이다.'],['강유리','상속인','삼촌의 새 유언장에서 내 이름이 사라졌다.'],['문해준','지배인','호텔 빚이 내 명의로 넘어오기 직전이다.'],['이솔','기자','아버지에게 누명을 씌운 도진을 취재 중이다.'],['류단','마술사','도진이 공연료를 가로챘다. 금시계를 대신 챙겼다.'],['차미주','화가','도진에게 판 초상화가 위작인 걸 들켰다.']]
-const floors=[[3,4,2],[0,1,5]]
-const hall=r=>floors[0].includes(r)?6:8
-function room(x,y){return Math.floor(x/11)}
-function doors(r){
- if(r===7)return [[5,0,0,8,9,3],[5,5,2,6,9,3]]
- if(r<6)return [[5,5,2,hall(r),1+4*floors[hall(r)===6?0:1].indexOf(r),1]]
- return [...floors[r===6?0:1].map((j,i)=>[1+i*4,0,0,j,5,4]),[10,3,1,7,5,r===6?4:1]]
-}
-function move(x,y,d){
- let r=room(x,y),c=x%11
- let door=doors(r).find(([a,b,dir])=>d===dir&&(dir===1?c===a&&Math.abs(y-b)<=1:y===b&&Math.abs(c-a)<=1))
- if(door)return [door[3]*11+door[4],door[5]]
- let [u,v]=[[0,-1],[1,0],[0,1],[-1,0]][d]||[0,0]
- if(c+u<0||c+u>10||y+v<0||y+v>5||(r===7&&Math.abs(c+u-5)>1))return [x,y]
- return [x+u,y+v]
-}
-function nextExit(r,goal){
- if(r===goal)return null
- if(r<6)return doors(r)[0]
- if(r===7)return doors(r).find(d=>d[3]===hall(goal))
- return doors(r).find(d=>d[3]===(hall(goal)===r?goal:7))
-}
-function clock(t){let sec=15*60+18*t;return '23:'+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
+roles.push(['오지한','경찰','폭풍 속 마지막 연락을 받고 월영도에 도착했다.'])
+const topics=['그 시각 어디에 있었습니까?','무엇을 찾으러 왔습니까?','누구를 목격했습니까?']
+const turnTime=n=>n<=4?'23:'+String(35+n*5).padStart(2,'0'):'00:'+String((n-4)*5).padStart(2,'0')
+const floor=r=>[0,1,5].includes(r)?'2층':'1층'
+const reveal=['잔의 밀랍에 찍힌 문양','복도 사진에 비친 소매','주문서에 끼인 핀 조각']
+const features=[['달 문양','별 문양'],['흰 소매','검은 소매'],['금색 핀','은색 핀']]
+const trait=(p,n)=>features[n][p.mark>>n&1]
+const titleFor=p=>roles[p.id][0]
 const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let j=a.length-1;j>0;j--){let k=rnd(j+1);[a[j],a[k]]=[a[k],a[j]]}return a}
 // Private progression stays on the server. Each lead unlocks the next interaction.
 const stories=[
@@ -83,170 +60,211 @@ const stories=[
  [2,'장부에서 뜯은 쪽지','“모사 의뢰서 원본은 온실 벤치의 ★ 방석 안에 보관.”'],
  [8,'모사 의뢰서 원본','어떤 방석의 솔기를 풀까?',['줄무늬','꽃무늬','민무늬']]]
 ]
-function mission(p){
- let story=stories[p.id],next=story[p.done+5]
- return {title:story[0],motive:story[1],target:next?.[0],question:p.done===2?next[2]:null,choices:p.done===2?next[3]:null,bag:p.bag,feedback:p.feedback}
+const participants=g=>g.p.map((_,j)=>j).filter(j=>j!==g.officer)
+const valid=(g,j)=>Number.isInteger(j)&&participants(g).includes(j)
+const active=(g,i)=>g.stage==='investigate'||(g.stage==='before'&&i!==g.officer)
+const stamp=g=>g.stage==='verdict'?'최종':turnTime(g.turn)
+function message(g,i,text){g.chat.push({i,text,time:stamp(g)});g.chat=g.chat.slice(-75)}
+function record(g,p,text){p.notes.unshift([stamp(g),text]);p.notes=p.notes.slice(0,60)}
+function begin(g,now){
+ while(g.p.length<6)g.p.push({bot:true})
+ let ids=mix([...mix([0,1,2,3,4,5,6]).slice(0,5),7])
+ g.officer=ids.indexOf(7)
+ let [k,h]=mix(participants(g)),mark=rnd(8),diff=mix([1,2,4,mix([3,5,6,7])[0]])
+ Object.assign(g,{stage:'before',turn:1,k,h,site:2+rnd(3),kill:0,planned:1+rnd(4),chat:[],intel:[],sent:false,deadline:now+50000,accused:null,claims:{},tips:{}})
+ g.p.forEach((p,i)=>Object.assign(p,{id:ids[i],mark:i===k?mark:i===g.officer?0:mark^diff.pop(),at:-1,bag:[],answer:rnd(3),notes:[],history:[],finds:[],last:'',order:null,asked:0,spoke:0}))
 }
-
-const all=[0,1,2,3,4,5]
-function begin(g,now,count,mode,desired){
- while(g.p.length<count)g.p.push({bot:true})
- let ids=mix([0,2,4,6]).slice(0,Math.ceil(g.p.length/2)).concat(mix([1,3,5]).slice(0,Math.floor(g.p.length/2)));ids=mix(ids);let k=mode==='killer'?0:mode==='detect'?1+rnd(g.p.length-1):rnd(g.p.length)
- if(g.solo&&Number.isInteger(desired)&&roles[desired]){
- let j=ids.indexOf(desired)
- if(j<0){j=ids.findIndex(n=>n%2===desired%2);ids[j]=desired}
- ;[ids[0],ids[j]]=[ids[j],ids[0]]
+function clue(g,n){return reveal[n]+' · '+trait(g.p[g.k],n)}
+function caseFiles(g){return [3*g.site+1,16,11]}
+function search(g,i,o,choice){
+ let p=g.p[i],s=stories[p.id],file=caseFiles(g).indexOf(o),glass=[7,10,13].includes(o)
+ if(file>=0&&g.erased===file&&g.stage==='investigate')return '물증을 누군가 훼손했다. 남은 기록과 증언을 대조하자.'
+ let result=items[o][2]+' 필요한 것은 없었다.'
+ if(g.stage==='investigate'&&file>=0){
+ if(!p.finds.includes(file))p.finds.push(file)
+ result=clue(g,file)
+ }else if(glass)result+=Math.floor(o/3)===g.site?' 잔 아래 백도진의 서명이 보인다.':' 도진의 잔은 여기에 없다.'
+ if(s&&i!==g.k){
+ let n=p.bag.length,part=s[5+n]
+ if(part&&o===part[0]){
+ if(n===2&&choice!==p.answer)result='그곳에는 없었다. 두 번째 단서를 다시 읽어 보자.'
+ else{
+ let desc=n===2?s[2]:part[2].replace('★',s[7][3][p.answer])
+ p.bag.push({item:part[1],desc})
+ result='획득 · '+part[1]+' — '+desc+(file>=0&&g.stage==='investigate'?' / '+clue(g,file):'')
  }
- Object.assign(g,{stage:'walk',start:now+8000,k,t:-1,dish:mix([2,3,4])[0],chat:[],kill:-1})
+ }else if(p.bag.some((_,j)=>s[5+j][0]===o))result='이미 수색했다. 소지품을 확인하자.'+(file>=0&&g.stage==='investigate'?' / '+clue(g,file):'')
+ }
+ return result
+}
+function botOrder(g,i){
+ let p=g.p[i],s=stories[p.id]
+ if(i===g.officer){
+ // The bot reviews two exhibits and relies on testimony for corroboration.
+ let o=caseFiles(g)[(g.turn-5)%2]
+ return g.turn<=6?{o}:{o:-1,r:4}
+ }
+ if(i===g.k&&g.stage==='before'&&g.turn===g.planned)return {o:3*g.site+1,kill:true}
+ let next=s[5+p.bag.length]
+ if(i!==g.k&&next&&rnd(5)!==0)return {o:next[0],choice:p.answer}
+ if(i===g.h&&g.stage==='investigate'&&!g.sent)return {o:g.erased===2?16:11}
+ return {o:rnd(18)}
+}
+function statement(g,j,q){
+ let p=g.p[j],old=p.history[g.kill-1],here=old.r
+ if(q===1)return stories[p.id][4]
+ if(j!==g.h&&rnd(5)===0)return '그 질문에는 답하지 않겠습니다.'
+ if(q===2){
+ let seen=old.seen.filter(a=>j!==g.k||a!==g.h)
+ return seen.length&&j!==g.k?rooms[here]+'에서 '+titleFor(g.p[seen[0]])+' 님을 봤어요.':'기억나는 사람이 없어요.'
+ }
+ let claim=j===g.k?mix([0,1,2,3,4,5].filter(r=>r!==g.site))[0]:here
+ g.claims[j]=claim
+ return turnTime(g.kill)+'에 '+rooms[claim]+'에 있었어요.'
+}
+function ask(g,j,q){
+ let p=g.p[j];message(g,g.officer,titleFor(p)+' 님, '+topics[q])
+ if(p.bot)message(g,j,statement(g,j,q))
+ else{p.question=topics[q];record(g,p,'경찰의 질문 · '+topics[q])}
+}
+function tip(g,n){
+ if(g.sent)return
+ g.sent=true;g.intel.push(n)
+ record(g,g.p[g.officer],'비밀 제보 · '+clue(g,n))
+ record(g,g.p[g.h],'경찰에게 비밀 제보를 전달했다. '+clue(g,n))
+}
+function finish(g,j){
+ g.stage='end';g.accused=j;g.deadline=null
+}
+function decide(g){
+ let police=g.p[g.officer]
+ let scores=participants(g).map(j=>{
+ let p=g.p[j],score=0
+ for(let n of new Set([...police.finds,...g.intel]))if(trait(p,n)===trait(g.p[g.k],n))score+=4
+ if(g.claims[j]===g.site)score++
+ if(g.claims[j]!=null&&g.claims[j]!==g.site&&Object.entries(g.claims).some(([i,r])=>Number(i)!==j&&r===g.claims[j]))score--
+ for(let [a,b] of Object.entries(g.tips))if(b===j&&Number(a)!==j)score+=2
+ return {j,score}
+ })
+ finish(g,mix(scores).sort((a,b)=>b.score-a.score)[0].j)
+}
+function resolve(g,now){
+ let before=g.stage==='before'
+ if(!before&&g.p[g.k].order?.erase)g.erased=caseFiles(g).indexOf(g.p[g.k].order.o)
+ let orders=g.p.map((p,i)=>{
+ if(!active(g,i))return null
+ let order=p.bot?botOrder(g,i):p.order||{o:-1,r:p.at<0?4:p.at}
+ if(before&&i===g.k&&!g.kill&&g.turn===4)order={o:3*g.site+1,kill:true}
+ p.at=order.o<0?order.r:Math.floor(order.o/3)
+ return order
+ })
  g.p.forEach((p,i)=>{
- let id=ids[i],tasks=stories[id].slice(5).map(e=>e[0])
- Object.assign(p,{id,bag:[],answer:rnd(3),x:68+i,y:3,name:p.bot?roles[id][0]:p.name,tasks,done:0,log:[],seen:{},route:[],vote:null,credit:2,last:g.start,act:'',until:0,ready:false,goal:tasks[0],wait:0,seq:0})
+ let order=orders[i];if(!order)return
+ let o=order.o,action=o<0?'주변 관찰':items[o][0]+' 수색'
+ let seen=orders.map((b,j)=>b&&i!==j&&p.at===g.p[j].at?j:-1).filter(v=>v>=0)
+ p.history.push({r:p.at,seen})
+ let result='잠시 멈춰 주변을 살폈다.'
+ if(order.kill){
+ g.kill=g.turn;result='도진의 건배주에 독을 넣었다. 자정까지 다른 사람들과 어울려 의심을 피하자.'
+ }else if(order.erase)result='이곳에 남긴 흔적을 없앴다. 이미 수집된 증거는 지울 수 없다.';else if(o>=0)result=search(g,i,o,order.choice)
+ p.last=rooms[p.at]+' · '+action+' — '+result
+ record(g,p,p.last)
+ for(let j of seen){
+ let a=orders[j].o
+ record(g,p,rooms[p.at]+'에서 '+titleFor(g.p[j])+' 목격 · '+(a<0?'주변 관찰':items[a][0]+' 수색'))
+ }
+ p.order=null
  })
-}
-function note(p,t,msg){p.log.push([t,msg]);if(p.log.length>90)p.log.shift()}
-function observe(g,i,t,action=''){
- let a=g.p[i],r=room(a.x,a.y)
- g.p.forEach((b,j)=>{
- if(room(b.x,b.y)!==r)return
- if(action){note(b,t,(i===j?'나':a.name)+' · '+rooms[r]+'에서 '+action);if(i!==j)b.seen[i+'-'+r]=t}
- else if(i!==j){
- for(let [p,q,h] of [[a,b,j],[b,a,i]]){
- let key=h+'-'+r
- if(p.seen[key]==null||t-p.seen[key]>=8)note(p,t,rooms[r]+'에서 '+q.name+' 목격')
- p.seen[key]=t
+ if(!before&&g.turn===8){
+ for(let j of participants(g)){
+ let a=g.p[j]
+ if(!a.bot||j===g.k)continue
+ let witness=a.history[g.kill-1]
+ if(witness.r===g.site&&witness.seen.length&&rnd(3)!==0){
+ let who=mix(witness.seen)[0];g.tips[j]=who
+ message(g,j,turnTime(g.kill)+'에 '+rooms[g.site]+'에서 '+titleFor(g.p[who])+' 님을 봤어요. 그 사람에게도 물어보세요.')
  }
  }
- })
-}
-function step(g,i,d,t){
- let p=g.p[i],before=room(p.x,p.y);[p.x,p.y]=move(p.x,p.y,d)
- let r=room(p.x,p.y)
- if(r!==before){p.route.push([t,r]);note(p,t,'나 · '+rooms[r]+' 입장');observe(g,i,t)}
-}
-function act(g,i,t,poison,target,choice){
- let p=g.p[i],r=room(p.x,p.y),o=objectAt(p.x,p.y),story=stories[p.id]
- const feedback=(title,text)=>p.feedback={seq:p.seq,title,text}
- if(o<0||target!==o)return feedback('수색 중단','물건 옆에 멈춰서 다시 시도하세요.')
- if(p.until>t)return feedback('잠시만요','방금 살펴본 물건을 내려놓고 있어요.')
- let glass=[7,10,13].includes(o),label=items[o][0]
- if(poison){
- if(i!==g.k||g.kill>=0||o!==g.dish*3+1||t<20||t>=duration-10)return
- g.kill=t;feedback('건배주','독을 넣었다. 이제 내 목적을 마저 이루고 알리바이를 만들자.')
- }else if(o===p.tasks[p.done]){
- let part=story[5+p.done]
- if(p.done===2&&choice!==p.answer){
- feedback('찾지 못했다','여기에는 없다. 소지품에서 두 번째 단서를 다시 읽자.')
- }else{
- let desc=p.done===2?story[2]:part[2].replace('★',story[7][3][p.answer])
- p.bag.push({title:part[1],desc,t,o});p.done++
- feedback(part[1],desc)
  }
- }else{
- let found=p.bag.find(c=>c.o===o)
- let desc=found?'이미 챙겼다. '+found.desc:items[o][2]
- if(glass)desc+=r===g.dish?' 잔에 백도진의 이름이 새겨져 있다.':' 백도진의 잔은 여기에 없다.'
- if(o===16&&g.kill>=0&&t>g.kill)desc+=' 사진에 비친 옷깃은 '+(g.p[g.k].id%2?'은색':'금색')+' 핀이다.'
- feedback(label,desc)
+ if(!before&&g.p[g.h].bot&&!g.sent&&g.turn>=7){
+ let found=g.p[g.h].finds
+ if(found.length)tip(g,found.includes(2)?2:found[0])
  }
- p.act=glass?'건배주 만지기':label+' 수색'
- p.until=t+2;observe(g,i,t,p.act)
- if(!p.bot)note(p,t,'개인 기록 · '+p.feedback.title+' — '+p.feedback.text)
-}
-function bot(g,i,t){
- let p=g.p[i],must=i===g.k&&t>=32&&g.kill<0
- if(must){p.goal=g.dish*3+1;p.wait=0}
- if(p.wait>t)return
- let [x,y]=spot(p.goal)
- if(p.x===x&&p.y===y){
- if(!must&&p.done===3){
- // After securing their property, seek a witness away from the scene.
- let witnesses=g.p.filter(q=>q!==p&&room(q.x,q.y)<6&&(i!==g.k||room(q.x,q.y)!==g.dish))
- let place=witnesses.length?room(mix(witnesses)[0].x):i===g.k&&g.dish===4?1:4
- p.goal=place*3+rnd(3);p.wait=t+7+rnd(8)
+ if(g.turn===12){
+ g.stage='verdict';g.deadline=now+60000
+ if(g.p[g.officer].bot)decide(g)
  return
  }
- act(g,i,t,must,p.goal,p.answer)
- p.wait=t+4+rnd(6)
- p.goal=p.tasks[p.done]??(i===g.k&&g.dish===4?4:13)
- return
+ g.turn++;g.deadline=now+(g.turn<5?50000:70000)
+ if(g.turn===5){
+ g.stage='investigate'
+ message(g,-1,'자정의 건배 직후 백도진이 숨졌다. '+turnTime(g.kill)+', '+rooms[g.site]+'에서 잔에 독이 들어갔다.')
+ for(let j of participants(g))if(g.p[j].bot)message(g,j,statement(g,j,0))
  }
- let exit=nextExit(room(p.x,p.y),Math.floor(p.goal/3))
- let a=exit?exit[0]:x%11,b=exit?exit[1]:y,c=p.x%11
- let d=c!==a?(c<a?1:3):b!==p.y?(p.y<b?2:0):exit[2]
- step(g,i,d,t)
-}
-function say(g,i,text){g.chat.push([i,text]);g.chat=g.chat.slice(-100)}
-function discuss(g,now){
- if(g.kill<0){g.stage='end';g.prevent=true;return}
- g.stage='talk';g.deadline=now+240000
- let k=g.p[g.k],pool=g.p.map((_,i)=>i).filter(i=>i!==g.k)
- g.sus=g.p.map((p,i)=>p.id%2===k.id%2?i:-1).filter(i=>i>=0)
- g.p.forEach((p,i)=>{
- p.x=47+i%5;p.y=2+Math.floor(i/5)
- if(p.bot){
- let last=p.route.filter(([t,r])=>t<=g.kill).at(-1)?.[1]??6
- p.claim=i===g.k?mix(all.filter(r=>r!==g.dish))[0]:last
- let evidence=p.log.find(([t,msg])=>t===g.kill&&msg.includes(k.name+' · '+rooms[g.dish]+'에서 건배주'))
- p.proof=!!evidence&&i!==g.k
- let seen=p.log.filter(([t,msg])=>Math.abs(t-g.kill)<7&&msg.includes('목격')).at(-1)
- say(g,i,clock(g.kill)+'에 '+rooms[p.claim]+'에 있었어요. '+(p.proof?evidence[1]+'를 봤어요.':i===g.k?'혼자였어요.':seen?clock(seen[0])+' '+seen[1]+'.':'근처에서 본 사람은 없어요.'))
+ if(g.stage==='investigate'&&g.p[g.officer].bot){
+ let humans=participants(g).filter(j=>!g.p[j].bot)
+ let target=humans.length?humans[(g.turn-5)%humans.length]:participants(g)[0]
+ if(g.turn<8||g.turn%2===0)ask(g,target,(g.turn-5)%3)
  }
- })
-}
-function voting(g,now){
- g.stage='vote';g.deadline=now+60000
- g.p.forEach((p,i)=>{
- if(!p.bot)return
- let choices=g.sus.filter(j=>i!==j)
- if(!choices.length)choices=g.p.map((_,j)=>j).filter(j=>j!==i)
- let suspects=choices.filter(j=>Math.abs((p.seen[j+'-'+g.dish]??-100)-g.kill)<6)
- p.vote=p.proof?g.k:mix(suspects.length?suspects:choices)[0]
- })
 }
 function tick(g,now){
- if(g.stage==='walk'){
- let t=Math.min(duration,Math.floor((now-g.start)/1000))
- while(g.t<t){
- g.t++
- if(g.t===duration){discuss(g,g.start+duration*1000);break}
- g.p.forEach((p,i)=>{if(p.bot){bot(g,i,g.t);bot(g,i,g.t);if(g.t%2)bot(g,i,g.t)}})
+ while(g.stage==='before'||g.stage==='investigate'){
+ let ready=g.p.every((p,i)=>!active(g,i)||p.bot||p.order)
+ if(!ready&&(g.solo||now<g.deadline))break
+ resolve(g,ready?now:g.deadline)
  }
- }
- let humans=g.p.filter(p=>!p.bot)
- if(g.stage==='talk'&&(now>=g.deadline||humans.every(p=>p.ready)))voting(g,now>=g.deadline?g.deadline:now)
- if(g.stage==='vote'&&(now>=g.deadline||humans.every(p=>p.vote!==null)))g.stage='end'
+ if(g.stage==='verdict'&&!g.solo&&now>=g.deadline)finish(g,null)
 }
 function play(g,i,b,now){
- let p=g.p[i];tick(g,now)
- if(g.stage==='lobby'&&i===0&&b.op==='start'){
- let count=Number.isInteger(b.count)?b.count:5
- begin(g,now,Math.min(7,Math.max(g.p.length,4,count)),g.solo?b.mode:'random')
- }else if(g.stage==='walk'&&g.t>=0&&b.seq>p.seq&&Number.isSafeInteger(b.seq)){
- p.seq=b.seq;p.credit=Math.min(8,p.credit+Math.max(0,now-p.last)/145);p.last=now
- for(let d of Array.isArray(b.moves)?b.moves.slice(0,8):[]){
- if(p.credit<1||![0,1,2,3].includes(d))break
- step(g,i,d,g.t);p.credit--
+ tick(g,now)
+ if(g.stage==='lobby'&&i===0&&b.op==='start'){begin(g,now);tick(g,now);return}
+ if(b.turn!==g.turn||b.phase!==g.stage)return
+ let p=g.p[i],o=b.o,j=b.j
+ if(g.stage==='verdict'&&i===g.officer&&b.op==='accuse'&&valid(g,j)){finish(g,j);return}
+ if(!active(g,i))return
+ if(b.op==='order'&&!p.order&&Number.isInteger(o)&&o>=-1&&o<18){
+ if(o===-1&&(!Number.isInteger(b.r)||b.r<0||b.r>=6))return
+ if(b.kill&&(i!==g.k||g.kill||g.stage!=='before'||o!==3*g.site+1))return
+ if(i===g.k&&g.stage==='before'&&!g.kill&&g.turn===4&&!b.kill)return
+ if(b.erase&&(g.stage!=='investigate'||i!==g.k||g.erased!=null||!caseFiles(g).includes(o)))return
+ p.order={o,erase:!!b.erase,r:o===-1?b.r:undefined,choice:Number.isInteger(b.choice)?b.choice:null,kill:!!b.kill}
  }
- if(b.op==='act'||b.op==='poison')act(g,i,g.t,b.op==='poison',b.target,b.choice)
- }else if(g.stage==='talk'){
- if(b.op==='chat'&&typeof b.text==='string'&&b.text.trim()&&now-(p.lastChat||0)>450){
- p.lastChat=now;say(g,i,b.text.trim().slice(0,140))
- let j=b.ask,q=g.p[j]
- if(Number.isInteger(j)&&q?.bot){
- let fact=q.log.filter(([t,m])=>Math.abs(t-g.kill)<14&&m.includes('목격')).at(-1)
- say(g,j,/목적|임무|이유|왜|찾|뭐|무엇/.test(b.text)?stories[q.id][4]:j===g.k?'그 시간에는 '+rooms[q.claim]+'에 있었다니까요.':q.proof?g.p[g.k].name+' 님이 잔을 만졌어요.':fact?clock(fact[0])+' '+fact[1]+'.':stories[q.id][4])
+ if(g.stage==='investigate'){
+ if(b.op==='ask'&&i===g.officer&&valid(g,j)&&[0,1,2].includes(b.q)&&p.asked!==g.turn){
+ p.asked=g.turn;ask(g,j,b.q)
+ }
+ if(b.op==='tip'&&i===g.h&&p.finds.includes(b.n))tip(g,b.n)
+ if(b.op==='speak'&&i!==g.officer&&p.spoke!==g.turn){
+ let text=''
+ if(b.kind==='claim'&&Number.isInteger(b.r)&&rooms[b.r]&&b.r<6){text=turnTime(g.kill)+'에 '+rooms[b.r]+'에 있었어요.';g.claims[i]=b.r}
+ if(b.kind==='suspect'&&valid(g,j)&&i!==j){text=titleFor(g.p[j])+' 님이 수상합니다.';g.tips[i]=j}
+ if(b.kind==='witness'&&valid(g,j)&&i!==j&&Number.isInteger(b.r)&&b.r>=0&&b.r<6){
+ text=turnTime(g.kill)+'에 '+rooms[b.r]+'에서 '+titleFor(g.p[j])+' 님을 봤습니다.'
+ if(b.r===g.site)g.tips[i]=j
+ else if(g.tips[i]===j)delete g.tips[i]
+ }
+ if(b.kind==='silent')text='답변을 거부하겠습니다.'
+ if(b.kind==='cover')text=stories[p.id][4]
+ if(text){p.spoke=g.turn;p.question='';message(g,i,text)
+ if(['suspect','witness'].includes(b.kind)&&g.p[j]?.bot)message(g,j,statement(g,j,0))}
+ }
+ if(b.op==='chat'&&typeof b.text==='string'&&b.text.trim()&&now-(p.lastChat||0)>600){
+ p.lastChat=now;message(g,i,b.text.trim().slice(0,140))
  }
  }
- if(b.op==='ready')p.ready=true
- }else if(g.stage==='vote'&&b.op==='vote'&&Number.isInteger(b.target)&&g.p[b.target]&&i!==b.target&&p.vote===null)p.vote=b.target
  tick(g,now)
 }
 function view(g,i,now){
- let me=g.p[i],r=room(me.x,me.y),end=g.stage==='end',after=['talk','vote','end'].includes(g.stage)
- let v={code:g.code,solo:g.solo,stage:g.stage,i,now,start:g.start,deadline:g.deadline,t:g.t,chat:g.chat,
- p:g.p.map((p,j)=>({name:p.name,bot:p.bot,id:p.id,ready:p.ready,voted:p.vote!=null,...(after||room(p.x,p.y)===r?{x:p.x,y:p.y,act:p.until>g.t?p.act:''}:{}),...(end?{done:p.done,title:stories[p.id][0],outcome:stories[p.id][p.done===3?2:3]}:{})}))}
- if(g.stage!=='lobby')Object.assign(v,{mission:mission(me),done:me.done,log:me.log,seq:me.seq,bad:g.k===i,...(g.k===i?{dish:g.dish,armed:g.kill>=0}:{})})
- if(after)Object.assign(v,{dish:g.dish,kill:g.kill,sus:g.sus})
- if(end)Object.assign(v,{k:g.k,prevent:g.prevent,counts:g.p.map((_,j)=>g.p.filter(p=>p.vote===j).length)})
+ let p=g.p[i],end=g.stage==='end',cop=i===g.officer
+ let v={code:g.code,solo:g.solo,i,stage:g.stage,now,turn:g.turn,deadline:g.solo?null:g.deadline,
+ p:g.p.map((q,j)=>({name:q.name,bot:q.bot,id:q.id,mark:q.mark,ready:!!q.order||q.bot,...(end?{won:j===g.officer?g.accused===g.k:j===g.k?!!g.kill&&g.accused!==j:q.bag.length===3&&g.accused!==j,done:q.bag.length,ending:j===g.officer?g.accused===g.k?'진범을 검거했다.':'사건을 해결하지 못했다.':j===g.k?g.accused===j?'범행이 드러났다.':'수사망을 빠져나갔다.':g.accused===j?'범인으로 몰려 모든 것을 잃었다.':stories[q.id][q.bag.length===3?2:3]}:{} )}))}
+ if(g.stage==='lobby')return v
+ let s=stories[p.id],n=p.bag.length,part=s?.[5+n]
+ Object.assign(v,{cop,officer:g.officer,helper:i===g.h,killer:i===g.k,notes:p.notes,last:p.last,bag:p.bag,waiting:!!p.order,question:p.question,spoke:p.spoke===g.turn,asked:p.asked===g.turn,
+ motive:cop?roles[7][2]:i===g.k?roles[p.id][2]+' 도진을 없애기로 결심했다.':s[1],goal:cop?'진범을 한 명 지목하라':i===g.k?'백도진을 살해하고 지목을 피하라':s[0],
+ ...(i!==g.k&&!cop&&part?{lead:rooms[Math.floor(part[0]/3)],...(n===2?{puzzle:{o:part[0],prompt:part[2],options:part[3]}}:{})}:{}),
+ ...(i===g.k?{site:g.site,kill:g.kill,erased:g.erased}:{}),...(i===g.h?{sent:g.sent}:{})})
+ if(g.stage!=='before')Object.assign(v,{chat:g.chat,site:g.site,kill:g.kill,evidence:p.finds.map(n=>[n,clue(g,n)]),intel:cop?g.intel.map(n=>clue(g,n)):[]})
+ if(end)Object.assign(v,{k:g.k,h:g.h,accused:g.accused})
  return v
 }

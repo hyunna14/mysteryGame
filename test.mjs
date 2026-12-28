@@ -1,89 +1,77 @@
 import {database} from './local.mjs'
-const worker=(await import('./dist/server/index.js')).default
 import assert from 'node:assert/strict'
-const DB=database(),real=Date.now;let t=real();Date.now=()=>t
-let a=crypto.randomUUID(),b=crypto.randomUUID(),code
-async function req(key,op,args={}){
- const res=await worker.fetch(new Request('http://localhost/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,key,code,...args})}),{DB})
- return res.json()
-}
-for(let n=4;n<=7;n++)for(let j=0;j<10;j++){
- let r=await req(a,'create',{solo:true,mode:'detect',count:n})
- code=r.code;assert(!r.bad);assert((await req(b,'join')).error)
- t+=159000;r=await req(a);assert.equal(r.stage,'talk');assert(r.sus.length>=2);assert(!('k' in r))
- r=await req(a,'chat',{text:'어디 있었나요?',ask:1});assert.equal(r.chat.length,n+1)
- r=await req(a,'ready');assert.equal(r.stage,'vote')
- r=await req(a,'vote',{target:1});assert.equal(r.stage,'end');assert(r.sus.includes(r.k))
-}
-let g=await req(a,'create',{name:'하나'});code=g.code
-let h=await req(b,'join',{name:'둘'});assert.equal(h.p.length,2)
-h=await req(b,'start');assert.equal(h.stage,'lobby')
-g=await req(a,'start',{count:4});t+=10000
-let [x,y]=await Promise.all([req(a,'step',{moves:[3,0,0,0,0],seq:1}),req(b,'step',{moves:[1,1,0,0,0,0],seq:1})])
-assert.equal(x.p[0].y,4);assert.equal(y.p[1].y,4);assert.equal(y.p[0].x,undefined);assert(!JSON.stringify(x).includes(b))
-t+=160000;assert(['end','talk'].includes((await req(a)).stage))
-for(let j=0;j<8;j++){
- g=await req(a,'create',{solo:true,mode:'killer'});code=g.code;t+=30000
- let moves=g.dish===2?[1,1,1,1,1,1,1]:g.dish===3?[3]:[1,1,1]
- await req(a,'step',{moves,seq:1});t+=2000
- let d=0
- g=await req(a,'poison',{target:g.dish*3+1,moves:[d,d,d,d,d,d],seq:2});assert(g.armed)
- t+=132000;g=await req(a);assert.equal(g.stage,'talk')
-}
-console.log('Game and multiplayer tests passed')
-g=await req(a,'create',{solo:true,mode:'detect'});code=g.code;t+=10000
-let seq=0
-async function walk(moves,expected){
- t+=1800
- const z=await req(a,'step',{seq:++seq,moves})
- assert.equal(Math.floor(z.p[0].x/11),expected)
-}
-await walk([1,1,1,1,1,1,1,1],6)
-await walk([1],7)
-await walk([0,0,0,0,0],8)
-await walk([3,3,3,3,0,0,0,0],1)
-await walk([2,2],8)
-await walk([2,2,1,1,1,1,1,1],7)
-await walk([2,2,2,2,2],6)
-console.log('Stairs and exits passed')
 import fs from 'node:fs'
-const core=fs.readFileSync('engine.js','utf8')
-const {room,spot,move,objectAt,begin,view,act}=new Function(core+';return {room,spot,move,objectAt,begin,view,act}')()
-function path(start,o){
- let q=[[start,[]]],seen=new Set()
- for(let [p,list] of q){
- if(seen.has(p.join()))continue
- seen.add(p.join())
- if(objectAt(...p)===o)return list
- for(let d=0;d<4;d++)q.push([move(...p,d),[...list,d]])
- }
- throw Error('No route')
+const worker=(await import('./dist/server/index.js')).default
+const db=database(),real=Date.now
+let now=real();Date.now=()=>now
+const api=async body=>(await worker.fetch(new Request('https://game/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),{DB:db})).json()
+let keys=Array.from({length:7},()=>crypto.randomUUID())
+let {begin,play,tick,view,stories,caseFiles,trait}=new Function(fs.readFileSync('engine.js','utf8')+';return {begin,play,tick,view,stories,caseFiles,trait}')()
+function run(g,i,b){play(g,i,{...b,phase:g.stage,turn:g.turn},now)}
+function action(g,i){
+ let p=g.p[i],s=stories[p.id]
+ if(i===g.k&&g.turn===2)return {op:'order',o:g.site*3+1,kill:true}
+ if(i===g.officer)return {op:'order',o:caseFiles(g)[(g.turn-5)%3]}
+ if(g.turn===1||i===g.k)return {op:'order',o:-1,r:g.site}
+ return {op:'order',o:s[5+p.bag.length]?.[0]??0,choice:g.turn===4?(p.answer+1)%3:p.answer}
 }
-for(let role=0;role<7;role++){
- let r=await req(a,'create',{solo:true,role,mode:'detect',count:7})
- assert.equal(role,r.p[0].id);code=r.code;t+=9000;let seq=0
- for(let n=0;n<3;n++){
- let target=r.mission.target,steps=path([r.p[0].x,r.p[0].y],target)
- r=await req(a,'act',{seq:++seq,target});assert.equal(r.done,n)
- while(steps.length){
- t+=1500;r=await req(a,'move',{seq:++seq,moves:steps.splice(0,8)})
+let solo=new Set()
+for(let n=1;n<=6;n++)for(let loop=0;loop<35;loop++){
+ let g={p:keys.slice(0,n).map(key=>({key})),solo:n===1}
+ begin(g,now);tick(g,now)
+ assert.equal(g.p.length,6);assert.equal(new Set(g.p.map(p=>p.id)).size,6)
+ assert.equal(new Set([g.h,g.k,g.officer]).size,3)
+ let first=view(g,0,now)
+ if(n===1){solo.add(first.cop?'police':first.killer?'killer':first.helper?'helper':'civilian');if(first.cop)assert.equal(first.stage,'investigate')}
+ assert(!JSON.stringify(first).includes(keys[1]))
+ let guard=0
+ while(g.stage!=='end'&&g.stage!=='verdict'){
+ assert(++guard<=12)
+ let turn=g.turn
+ for(let i=0;i<n&&turn===g.turn;i++){
+ if(g.stage==='before'&&i===g.officer)continue
+ if(g.turn===5){
+ if(i===g.officer)run(g,i,{op:'ask',j:g.k,q:0})
+ else run(g,i,{op:'speak',kind:'claim',r:0})
  }
- let choice
- if(n===2){
- choice=r.mission.choices.findIndex(x=>r.mission.bag[1].desc.includes(x))
- assert(choice>=0)
- r=await req(a,'act',{target,seq:++seq,choice:(choice+1)%3});assert.equal(r.done,2)
- t+=2200
+ run(g,i,action(g,i))
  }
- r=await req(a,'act',{target,seq:++seq,choice});assert.equal(r.done,n+1);assert.equal(r.mission.bag.length,n+1)
+ now+=100
  }
- t+=160000;r=await req(a,'ready');assert.equal(r.stage,'vote')
- r=await req(a,'vote',{target:1});assert(r.p.every(p=>p.done===3&&p.outcome))
+ if(g.stage==='verdict')run(g,g.officer,{op:'accuse',j:g.k})
+ assert.equal(g.stage,'end')
+ let end=view(g,0,now);assert.equal(end.p[g.k].won,!end.p[g.officer].won)
+ for(let j=0;j<n;j++)if(j!==g.officer&&j!==g.k)assert.equal(g.p[j].bag.length,3)
+ if(n===6){
+ assert(!end.p[g.k].won);assert(end.p[g.officer].won)
+ assert(g.p[g.h].notes.some(x=>x[1].includes('목격')))
+ g.accused=g.h
+ let falseVerdict=view(g,0,now)
+ assert(!falseVerdict.p[g.h].won&&!falseVerdict.p[g.officer].won&&falseVerdict.p[g.k].won)
+ }
 }
-let group={p:[{name:'A'},{name:'B'}],solo:true}
-begin(group,t,4,'detect',0)
-for(let p of group.p.slice(0,2))[p.x,p.y]=spot(3)
-act(group,0,1,false,3)
-let witness=JSON.stringify(view(group,1,t))
-assert(witness.includes('악보대 수색'));assert(!witness.includes('찢어진 대출표'))
-console.log('Seven character paths, incorrect answers and witness privacy passed')
+console.log('210 simulations passed',solo)
+let room=await api({key:keys[0],op:'create'}),code=room.code
+const call=(i,b={})=>api({key:keys[i],code,...b})
+for(let i=1;i<6;i++)await call(i,{op:'join',name:'player'+i})
+assert((await call(6,{op:'join'})).error)
+let start=await call(0,{op:'start'})
+assert.equal(start.p.length,6)
+let cast=await Promise.all(keys.slice(0,6).map((_,i)=>call(i)))
+let police=cast.findIndex(p=>p.cop),helper=cast.findIndex(p=>p.helper),killer=cast.findIndex(p=>p.killer)
+assert.equal(cast[police].kill,undefined)
+now+=201000
+let x=await call(police);assert.equal(x.stage,'investigate')
+const doAct=(i,b)=>call(i,{phase:x.stage,turn:x.turn,...b})
+await Promise.all(cast.map((p,i)=>doAct(i,{op:'order',o:i===helper?11:i===killer?16:0,erase:i===killer})))
+x=await call(helper);assert.equal(x.turn,6)
+assert.equal(x.evidence.length,1)
+await doAct(helper,{op:'tip',n:2})
+assert.equal((await call(police)).intel.length,1)
+assert.equal((await call(killer)).intel.length,0)
+assert.equal((await call(killer)).erased,1)
+now+=7*70000
+x=await call(police);assert.equal(x.stage,'verdict')
+assert.equal((await doAct(helper,{op:'accuse',j:killer})).stage,'verdict')
+assert.equal((await doAct(police,{op:'accuse',j:helper})).p[helper].won,false)
+console.log('API, private tips, limits, concurrent turns, authority and timeout passed')
