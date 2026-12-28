@@ -7,7 +7,7 @@ let now=real();Date.now=()=>now
 const api=async body=>(await worker.fetch(new Request('https://game/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),{DB:db})).json()
 let keys=Array.from({length:7},()=>crypto.randomUUID())
 let {begin,play,tick,view,stories,caseFiles,trait}=new Function(fs.readFileSync('engine.js','utf8')+';return {begin,play,tick,view,stories,caseFiles,trait}')()
-function run(g,i,b){play(g,i,{...b,phase:g.stage,turn:g.turn},now)}
+function run(g,i,b){play(g,i,{step:g.p[i].steps,count:g.questions,...b,phase:g.stage,turn:g.turn},now)}
 function action(g,i){
  let p=g.p[i],s=stories[p.id]
  if(i===g.k&&g.turn===2)return {op:'order',o:g.site*3+1,kill:true}
@@ -25,81 +25,114 @@ for(let n=1;n<=6;n++)for(let loop=0;loop<35;loop++){
  if(n===1){solo.add(first.cop?'police':first.killer?'killer':first.helper?'helper':'civilian');if(first.cop)assert.equal(first.stage,'investigate')}
  assert(!JSON.stringify(first).includes(keys[1]))
  let guard=0
- while(g.stage!=='end'&&g.stage!=='verdict'){
- assert(++guard<=12)
+ while(g.stage==='before'){
+ assert(++guard<=4)
  let turn=g.turn
- for(let i=0;i<n&&turn===g.turn;i++){
- if(g.stage==='before'&&i===g.officer)continue
- if(g.turn===5){
- if(i===g.officer)run(g,i,{op:'ask',j:g.k,q:0})
- else run(g,i,{op:'speak',kind:'claim',r:0})
+ for(let i=0;i<n&&turn===g.turn;i++)if(i!==g.officer)run(g,i,action(g,i))
  }
- run(g,i,action(g,i))
+ let c=g.officer,players=g.p.map((p,i)=>i).filter(j=>j!==c&&!g.p[j].bot)
+ assert.equal(g.stage,'investigate')
+ assert(g.p.every(p=>p.at===6))
+ assert.equal(g.deadline,null)
+ now+=9000000;tick(g,now)
+ for(let i=0;i<n;i++){
+ assert(!view(g,i,now).chat.length)
+ run(g,i,{op:'visit',r:3});assert(!g.p[i].report)
+ run(g,i,{op:'read',page:0})
+ run(g,i,{op:'read',page:1})
+ assert(view(g,i,now).chat.length)
  }
- now+=100
+ assert(g.team.length===2||g.team.length===3)
+ assert(!g.team.includes(c)&&!g.team.includes(g.k))
+ for(let j of players){
+ run(g,j,{op:'order',o:11});assert(!g.p[j].order)
+ run(g,j,{op:'chat',text:'주방에서 일했어요.'})
  }
- if(g.stage==='verdict')run(g,g.officer,{op:'accuse',j:g.k})
+ if(c<n){assert.equal(g.reports.length,1);run(g,c,{op:'open'})}
+ assert(g.opened)
+ assert.equal(Object.keys(g.alibis).length,5)
+ if(c<n){
+ for(let q=0;q<3;q++){
+ let j=q===0?-1:q===1?g.k:g.h,len=g.chat.length
+ run(g,c,{op:'ask',j,text:['어디서 뭘 했어?','누구와 같이 있었나요?','팔찌 문양이 뭐야?'][q]})
+ assert.equal(g.chat.length-len,1+g.p.filter((p,i)=>p.bot&&(j===-1||j===i)).length)
+ assert.equal(g.questions,q+1)
+ for(let j of [...g.pending])run(g,j,{op:'chat',text:'답변을 거부합니다.'})
+ }
+ run(g,c,{op:'ask',j:-1,text:'네 번째 질문'});assert.equal(g.questions,3)
+ }
+ let rounds=0
+ while(g.stage==='investigate'){
+ assert(++rounds<=10)
+ let turn=g.turn
+ for(let j of [...g.pending])run(g,j,{op:'chat',text:'저는 모릅니다.'})
+ for(let i=0;i<n&&g.turn===turn&&g.stage==='investigate';i++){
+ let v=view(g,i,now);if(v.out||v.leaving)continue
+ if(i===c){run(g,c,{op:'visit',r:(turn-5)%6});continue}
+ let p=g.p[i],part=stories[p.id][5+p.bag.length]
+ run(g,i,v.witness&&!v.witness.done?{op:'recall'}:v.team&&!v.team.signed?{op:'sign'}:!v.killer&&part?{op:'order',o:part[0],choice:p.answer}:v.job?{op:'hide'}:v.complete?{op:'exit'}:{op:'wait'})
+ }
+ }
+ if(g.stage==='verdict')run(g,c,{op:'accuse',j:g.k})
  assert.equal(g.stage,'end')
- let end=view(g,0,now);assert.equal(end.p[g.k].won,!end.p[g.officer].won)
- for(let j=0;j<n;j++)if(j!==g.officer&&j!==g.k)assert.equal(g.p[j].bag.length,3)
- if(n===6){
- assert(!end.p[g.k].won);assert(end.p[g.officer].won)
- assert(g.p[g.h].notes.some(x=>x[1].includes('목격')))
- g.accused=g.h
- let falseVerdict=view(g,0,now)
- assert(!falseVerdict.p[g.h].won&&!falseVerdict.p[g.officer].won&&falseVerdict.p[g.k].won)
- }
+ let end=view(g,0,now)
+ assert.equal(end.p[g.k].won,!end.p[c].won)
+ if(g.p[g.k].out)assert(!end.p[c].won)
 }
-console.log('210 simulations passed',solo)
-let room=await api({key:keys[0],op:'create'}),code=room.code
+console.log('210 games',solo)
+let room=await api({key:keys[0],op:'create',volunteer:true}),code=room.code
 const call=(i,b={})=>api({key:keys[i],code,...b})
 for(let i=1;i<6;i++)await call(i,{op:'join',name:'player'+i})
 assert((await call(6,{op:'join'})).error)
-let start=await call(0,{op:'start'})
-assert.equal(start.p.length,6)
+let x=await call(0,{op:'start'})
 let cast=await Promise.all(keys.slice(0,6).map((_,i)=>call(i)))
 let police=cast.findIndex(p=>p.cop),helper=cast.findIndex(p=>p.helper),killer=cast.findIndex(p=>p.killer)
-assert.equal(cast[police].kill,undefined)
+assert.equal(police,0)
 now+=201000
-let x=await call(police);assert.equal(x.stage,'investigate')
+x=await call(police)
 const doAct=(i,b)=>call(i,{phase:x.stage,turn:x.turn,...b})
-await Promise.all(cast.map((p,i)=>doAct(i,i===police?{op:"visit",r:3}:{op:'order',o:i===helper?11:i===killer?16:0,erase:i===killer})))
-x=await call(helper);assert.equal(x.turn,6)
-assert.equal(x.evidence.length,1)
+for(let page of [0,1])await Promise.all(cast.map((_,i)=>doAct(i,{op:'read',page})))
+let people=[1,2,3,4,5]
+assert(!(await doAct(police,{op:'open'})).opened)
+await Promise.all(people.map(i=>doAct(i,{op:'chat',text:'진술 '+i})))
+x=await doAct(police,{op:'open'});assert(x.opened)
+x=await doAct(police,{op:'ask',count:0,j:helper,text:'누구를 봤나요?'})
+assert.deepEqual(x.pending,[helper])
+await doAct(killer,{op:'chat',count:1,text:'모릅니다'})
+assert.equal((await doAct(police,{op:'accuse',j:killer})).stage,'investigate')
+await doAct(helper,{op:'chat',count:1,text:'말하지 않겠습니다.'})
+await Promise.all(cast.map((p,i)=>doAct(i,i===police?{op:"visit",r:5}:i===killer?{op:'hide'}:{op:'wait'})))
+x=await call(police);assert.equal(x.turn,6)
+assert.equal((await call(killer)).seal,0)
+await Promise.all(cast.map((p,i)=>doAct(i,i===police?{op:"visit",r:0}:i===killer?{op:'order',o:16,erase:true}:i===helper?{op:'order',o:11}:{op:'wait'})))
+x=await call(helper)
 await doAct(helper,{op:'tip',n:2})
 assert.equal((await call(police)).intel.length,1)
 assert.equal((await call(killer)).intel.length,0)
 assert.equal((await call(killer)).erased,1)
-now+=7*70000
-x=await call(police);assert.equal(x.stage,'verdict')
-assert.equal((await doAct(helper,{op:'accuse',j:killer})).stage,'verdict')
+now+=3600000
+x=await call(police);assert.equal(x.stage,'investigate')
+assert.equal((await doAct(helper,{op:'accuse',j:killer})).stage,'investigate')
 assert.equal((await doAct(police,{op:'accuse',j:helper})).p[helper].won,false)
-console.log('API, private tips, limits, concurrent turns, authority and timeout passed')
-for(let site of [2,3,4]){
- let g={p:keys.slice(0,6).map(key=>({key})),solo:false}
- begin(g,now);g.site=site
- let w=g.h, cop=g.officer
- for(let t=1;t<=4;t++)for(let j=0;j<6;j++){
- if(j===cop)continue
- run(g,j,j===g.k&&t===2?{op:'order',o:site*3+1,kill:true}:{op:'order',o:-1,r:j===w?site:6})
+console.log('Volunteer, concurrent statements, interviews, hidden tasks, no investigation timeout, evidence, verdict passed')
+for(let stop of [true,false]){
+ const g={p:keys.slice(0,6).map((key,i)=>({key,volunteer:i===2||i===3}))}
+ begin(g,now);let c=g.officer,k=g.k
+ assert([2,3].includes(c))
+ tick(g,now+205000)
+ for(let i=0;i<6;i++){
+ for(let page of [0,1])run(g,i,{op:'read',page})
+ if(i!==c)run(g,i,{op:'chat',text:'답변 거부'})
  }
- assert.equal(g.stage,'investigate')
- assert(g.p.every(p=>p.at===6))
- assert(view(g,w,now).witness.text.includes('소리'))
- assert.equal(view(g,g.k,now).witness,null)
- run(g,cop,{op:'visit',r:site})
- let v=view(g,cop,now)
- assert.equal(v.report.findings.length,site===3?2:1)
- assert.equal(v.turn,5);assert(v.waiting)
- assert(!view(g,w,now).report)
- run(g,w,{op:'recall'})
- for(let j=0;j<6;j++)if(j!==cop&&j!==w)run(g,j,{op:'order',o:-1,r:6})
- assert(view(g,w,now).witness.done)
- assert(view(g,w,now).witness.recall.includes(trait(g.p[g.k],0)))
- assert.equal(g.turn,6)
- run(g,w,{op:'hall'});assert.equal(g.p[w].at,6)
- run(g,w,{op:'rest'});assert(!g.p[w].rest)
- g.p[w].bag=[1,2,3];run(g,w,{op:'rest'});assert(g.p[w].rest)
- run(g,w,{op:'hall'});assert(!g.p[w].rest)
+ run(g,c,{op:'open'})
+ let round=op=>{for(let j=0;j<6;j++)run(g,j,j===k?{op}:{op:'wait'})}
+ round('hide');round('hide');round('hide')
+ assert.equal(g.p[k].seal,3)
+ round('exit');assert(g.p[k].leaving&&!g.p[k].out)
+ if(stop)run(g,c,{op:'accuse',j:k})
+ else for(let j=0;j<6;j++)if(j!==k)run(g,j,{op:'wait'})
+ assert.equal(g.stage,'end')
+ assert.equal(!!g.p[k].out,!stop)
+ assert.equal(view(g,c,now).p[c].won,stop)
 }
-console.log('Hall gathering, reports on entry, witness missions, rest and return passed')
+console.log('Multiple volunteers, escape and interception passed')
