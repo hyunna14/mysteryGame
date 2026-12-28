@@ -10,6 +10,7 @@ body{margin:0}button{touch-action:manipulation}a{color:var(--g)}.hero .novel{mar
 }
 #caseBoard{width:min(96%,610px);margin:auto;overflow-wrap:anywhere}#caseBoard .talk{border-top:var(--b);padding-top:8px;margin:8px 0 0}#caseBoard button{min-height:42px}#caseBoard .mini{padding:7px 10px;font-size:14px}#caseBoard .send{align-items:center}#caseBoard .send select{width:47%;font-size:16px}#caseBoard .send small{flex:1}#caseBoard #msg{flex:1;margin:0;font-size:16px}#chat{height:clamp(135px,29dvh,320px);overflow-wrap:anywhere;overscroll-behavior:contain}#sheet .paper{margin:6px 0;max-height:22dvh;overflow:auto;min-height:96px}#caseBoard .status{margin:0 0 6px}#caseBoard form button{padding:10px 14px}dialog{overflow-wrap:anywhere}
 @media(max-width:650px){#caseBoard{padding:12px}#app:has(#caseBoard) header{padding:6px 14px}#caseBoard .speaker{line-height:1.5}#caseBoard .floorRow{margin:4px 0}#caseBoard .mini{padding:7px}#caseBoard .quest{margin-top:14px}}
+.sceneArt{position:relative;overflow:hidden;border-radius:9px;border:var(--b);margin:12px 0 3px}.sceneArt img{display:block;width:100%;height:auto}.sceneArt button{position:absolute;inset:0 50% 0 0;width:50%;height:100%;padding:0;margin:0;border:0;box-shadow:none;background:transparent}.sceneArt button+button{inset:0 0 0 50%}.sceneArt button:focus-visible,.sceneArt button:hover{outline:2px solid #f9d799;outline-offset:-3px;background:#f9d7990c}.detailArt{width:100%;aspect-ratio:1;background:url(/scene.webp) no-repeat;background-size:200% auto;border-radius:9px}.sceneArt+small{display:block;text-align:center;margin-bottom:12px}.pic{background-size:100% 100%,300% auto}
 </style><div id="app"></div><dialog id="modal"></dialog><div id="toast"></div>
 <script>
 /*core*/
@@ -75,7 +76,7 @@ function update(v){
  $('guests').innerHTML=g.p.map((p,i)=>'<div class="line">'+esc(p.name)+(i===0?'　♛ 방장':'')+(p.volunteer?' · 경관 지원':'')+'</div>').join('')+'<small>남은 '+(6-g.p.length)+'자리는 시작할 때 봇으로 채워집니다.</small>';return
  }
  if(v.stage==='investigate'){
- if(old!==v.stage){modal.close();caseKey='';book=false;leaf=0;place=-1;caseDraft='';addressee=-1;scrollTo(0,0)}
+ if(old!==v.stage){reviewed=false;modal.close();caseKey='';book=false;leaf=0;place=-1;caseDraft='';addressee=-1;scrollTo(0,0)}
  if(prior?.turn!==v.turn||!v.opened||prior?.waiting!==v.waiting)place=-1
  if(prior?.turn!==v.turn&&!v.cop)scrollTo(0,0)
  screen=v.stage;lastTurn=v.turn;caseScreen();return
@@ -127,6 +128,14 @@ function teamwork(){
 function accusation(){
  pop('<h2>최종 지목</h2>지금 사건을 종결하고 한 사람을 지목합니다.'+suspects().filter(j=>!g.p[j].out).map(j=>btn(short(j),'confirmAccuse('+j+')','full')).join(''))
 }
+function sceneArt(){
+ return '<div class="sceneArt"><img width="1200" height="600" src="/scene.webp" alt="백도진의 구두 앞에 깨진 건배주 잔과 구겨진 연회 초대장이 놓여 있다."><button type="button" aria-label="깨진 건배주 잔 확대" onclick="detailArt(0)"></button><button type="button" aria-label="구겨진 초대장 확대" onclick="detailArt(1)"></button></div><small>그림 속 물건을 눌러 자세히 살펴보세요.</small>'
+}
+function detailArt(n){
+ pop('<div class="tag center">EVIDENCE　0'+(n+1)+'</div><h2>'+(n?'구겨진 연회 초대장':'깨진 건배주 잔')+'</h2><div class="detailArt" style="background-position:'+(n?'right':'left')+' center"></div><p>'+(n?'종이는 여러 번 구겨졌지만 붉은 봉인은 또렷하게 남아 있다.':'잔의 가장자리가 깨져 있다. 유리 조각 사이에 금빛 술이 몇 방울 남아 있다.')+'</p>')
+}
+function reviewStatements(){reviewed=true;caseKey='';caseScreen()}
+let reviewed=false
 function caseScreen(){
  let cop=g.cop,said=Object.keys(g.alibis).length,me=g.p[g.i],open=g.opened,active=open&&!g.waiting&&!g.leaving&&!g.out
  let key=JSON.stringify([screen,g.brief,g.turn,g.at,open,g.questions,g.pending,said,g.reports.length,g.sent,g.intel.length,g.p.map(p=>p.ready),g.delay])
@@ -134,7 +143,11 @@ function caseScreen(){
  caseKey=key
  if(g.brief<2){
  let first=g.brief===0
- page('<small>월영호텔　/　'+(first?floor(g.site)+' '+rooms[g.site]:'법의관 소견서')+'</small><h2>'+(first?'자정의 비명':'부검 결과')+'</h2>'+(first?'<div class="pic" style="aspect-ratio:2.4;background-position:'+((g.site%3)*50)+'% 78%"></div><p>'+scene(g)+'</p>':'<div class="paper">'+autopsy(g)+'</div><p>사건 현장 · '+rooms[g.site]+'<br>모두 메인홀에 머물러 주세요.</p>')+gold(first?'부검 결과 확인':cop?'현장 단서 확인 · 첫 질문':'첫 질문 확인',"send('read',{page:"+g.brief+"})"),first?'01　SCENE':'02　AUTOPSY')
+ page('<small>월영호텔　/　'+(first?floor(g.site)+' '+rooms[g.site]:'법의관 소견서')+'</small><h2>'+(first?'자정의 비명':'부검 결과')+'</h2>'+(first?'<div class="pic" style="aspect-ratio:4;background-position:'+((g.site%3)*50)+'% '+(g.site<3?0:63)+'%"></div><p>'+scene(g)+'</p>'+sceneArt():'<div class="paper">'+autopsy(g)+'</div><p>사건 현장 · '+rooms[g.site]+'<br>모두 메인홀에 머물러 주세요.</p>')+gold(first?'부검 결과 확인':cop?'조사하기':'첫 질문 확인',"send('read',{page:"+g.brief+"})"),first?'01　SCENE':'02　AUTOPSY')
+ return
+ }
+ if(cop&&!open&&!reviewed){
+ if(!$('sceneReport'))page('<div id="sceneReport"><small>월영호텔　/　'+floor(g.site)+' '+rooms[g.site]+'</small><h2>현장 감식 결과</h2>'+sceneArt()+'<div class="paper">'+g.reports[0].findings.join('<br>')+'</div>'+gold('진술 확인하기','reviewStatements()')+'</div>','03　EVIDENCE')
  return
  }
  let draft=$('msg')?.value??caseDraft,person=$('person')?.value??addressee,focus=document.activeElement===$('msg'),prev=$('chat'),pos=prev&&prev.scrollHeight-prev.scrollTop-prev.clientHeight>20?prev.scrollTop:null
@@ -146,7 +159,7 @@ function caseScreen(){
  if(book)body+='<div id="sheet"></div>'
  else if(!open)body+='<div class="paper"><b>'+rooms[g.site]+' · 현장 감식</b><br>'+g.reports[0].findings.join('<br>')+'</div>'
  else if(active)body+='<small>방 조사 1회 또는 대기 · 시간제한 없음</small>'+[[3,4,2],[0,1,5]].map((arr,k)=>'<div class="floorRow"><small>'+(k+1)+'층</small>'+arr.map(r=>btn((g.reports.some(x=>x.r===r)?'✓ ':'')+rooms[r],"send('visit',{r:"+r+"})",g.at===r?'current':'')).join('')+'</div>').join('')
- if(!open)body+='<p class="step">'+promptFor(g)+'</p>'
+
  if(!open)body+=said===5?gold('현장 조사 종료 · 추가 수사 시작',"send('open')"):'<small>모두의 첫 진술을 기다리고 있습니다.</small>'
  else body+='<div class="status"><small>질문 '+g.questions+' / 3</small>'+(g.pending.length?'':btn('범인 지목','accusation()','mini current'))+(active?btn(leaving.length?'퇴장 허용 · 대기':'메인홀 대기',"send('wait')",'mini'):'')+'</div>'
  }else{
@@ -243,7 +256,7 @@ function locations(){
  return
  }
  let witness=g.witness&&!g.witness.done&&place===g.site
- el.innerHTML='<div class="status"><h3>'+floor(place)+' · '+rooms[place]+'</h3>'+(forced?'':btn('메인홀로','hallReturn()','mini'))+'</div><div class="pic" style="background-position:'+((place%3)*50)+'% '+(place<3?22:78)+'%"></div>'+
+ el.innerHTML='<div class="status"><h3>'+floor(place)+' · '+rooms[place]+'</h3>'+(forced?'':btn('메인홀로','hallReturn()','mini'))+'</div><div class="pic" style="background-position:'+((place%3)*50)+'% '+(place<3?0:62)+'%"></div>'+
  (g.job&&g.job[0]===place&&(g.killer||g.bag.length===3)?btn('히든 · '+g.job[1],"send('hide')",'full current'):'')+
  (g.team&&!g.team.signed&&g.opened&&g.team.room===place?btn('공동 서류에 서명하기',"send('sign')",'full current'):'')+
  (witness?btn('✦ '+g.witness.spot+' 살피기',"send('recall')",'full current'):'')+

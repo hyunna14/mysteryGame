@@ -136,3 +136,11 @@ for(let stop of [true,false]){
  assert.equal(view(g,c,now).p[c].won,stop)
 }
 console.log('Multiple volunteers, escape and interception passed')
+const pageHTML=await (await worker.fetch(new Request('https://game/'),{DB:db})).text()
+assert(pageHTML.includes("cop?'조사하기'")&&!pageHTML.includes('현장 단서 확인 · 첫 질문'))
+assert(pageHTML.includes('reviewStatements()')&&pageHTML.includes('sceneArt()'))
+new Function(pageHTML.split('<script>')[1].split('</script>')[0])
+let illustration=await worker.fetch(new Request('https://game/scene.webp'),{DB:db})
+assert.equal(illustration.headers.get('content-type'),'image/webp')
+assert.deepEqual(Buffer.from(await illustration.arrayBuffer()),fs.readFileSync('scene.webp'))
+console.log('Scene illustration, investigation and statement review passed')

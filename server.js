@@ -42,7 +42,7 @@ async function handle(request,env){
  try{return Response.json(await api(env.DB,await request.json()),{headers:{'Cache-Control':'no-store'}})}
  catch(e){return Response.json({error:/[가-힣]/.test(e.message)?e.message:'방 연결에 실패했어요. 잠시 후 다시 시도하세요.'},{status:400})}
  }
- if(u.pathname==='/night.webp'||u.pathname==='/rooms.webp')return new Response(Uint8Array.from(atob(u.pathname==='/rooms.webp'?assets.rooms:assets.image),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/webp','Cache-Control':'public,max-age=86400'}})
+ if(u.pathname==='/scene.webp'||u.pathname==='/night.webp'||u.pathname==='/rooms.webp')return new Response(Uint8Array.from(atob(u.pathname==='/scene.webp'?assets.scene:u.pathname==='/rooms.webp'?assets.rooms:assets.image),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/webp','Cache-Control':'public,max-age=86400'}})
  if(u.pathname==='/classic')return Response.redirect(u.origin+'/',302)
  if(u.pathname==='/')return new Response(assets.main,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})
  return new Response('Not found',{status:404})
