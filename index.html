@@ -2,7 +2,7 @@
 <style>/*theme*/
 body{margin:0}button{touch-action:manipulation}a{color:var(--g)}.hero .novel{margin:22px 0}.hero .row{max-width:308px;margin:auto}.hero .row button{margin:0;font-size:16px;padding:10px 4px}.hero button{width:100%}.panel{max-width:560px}section>h2{text-align:center}select{font:inherit;padding:9px;color:#ffe4ad;background:#0b2328;border:var(--b);border-radius:6px;max-width:100%}#toast{position:fixed;z-index:10;top:12px;left:50%;transform:translateX(-50%);background:#742a25;color:white;padding:12px 20px;border-radius:12px;width:max-content;max-width:95%}#toast:empty{display:none}#game{width:min(1310px,96%);margin:auto;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(275px,1fr);gap:16px;align-items:start}.board,.sidebar{background:#071c22f5;border:var(--b);border-radius:14px;padding:14px}.board{position:relative}.sidebar{padding:20px}#map{height:auto;aspect-ratio:5/3;width:100%;display:block;margin:0;touch-action:none}.status{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.clock{font:22px Georgia;color:var(--g)}.pad{display:grid;grid-template-columns:repeat(3,44px);gap:3px;touch-action:none;user-select:none}.pad button{padding:2px;touch-action:none;min-height:42px;color:var(--g);font-size:20px}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}.controls{display:flex;align-items:center;justify-content:space-around;gap:10px;margin-top:14px}.controls .gold{margin:0;font-size:16px}.controls>div+div{width:min(320px,55%)}.feed{max-height:220px;overflow:auto;font-size:14px}.line{border-top:1px solid #ffffff14;padding:7px 0}.line time{font:14px Georgia;color:#e3bc80;margin-right:10px}.sidebar p{font-size:15px;margin:6px 0 12px}.sidebar h3{margin:0 0 6px}.pill{background:#203e40;color:#f6d497;display:inline-block;padding:2px 10px;border-radius:16px;font-size:14px}.done{text-decoration:line-through;opacity:.6}.roster{display:flex;flex-wrap:wrap;gap:5px}.dangerbtn{background:#883e34;color:#fff;margin-top:7px;padding:7px;width:100%}.bigcode{text-align:center;font:34px Georgia;letter-spacing:4px;color:var(--g);padding:12px}#chats{height:260px;overflow:auto}.send{display:flex;gap:6px;margin-top:8px}.send input{min-width:0}.send button{flex:none}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bar button{font-size:14px;padding:5px 9px;min-height:34px}.intro{position:absolute;inset:12% 7% auto;background:#051b20fa;text-align:center;border:var(--b);border-radius:14px;padding:20px;box-shadow:0 0 0 200vmax #0005;z-index:3}.intro:empty{display:none}#app:has(#game) header{padding:10px 3%}#app:has(#game) footer{padding:12px 3%}#app:has(#game) main{align-items:start}.warn{color:#ffb8a0}.meet{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px auto}.meet div{text-align:center;font-size:13px;max-width:80px}.meet svg{display:block;margin:auto;width:42px;height:55px}.hero .tag{font-size:12px}#quick{display:none}
 @media(max-width:850px){#game{display:block}.sidebar{margin:10px 0}.board{padding:7px}.intro{top:3%;padding:12px;inset-inline:3%}.intro h2{font-size:22px;margin:0}.intro p{margin:3px 0}#quick{display:block;margin:5px;font-size:14px;color:#f1d299}.controls{margin:8px 0}.status{font-size:14px}.clock{font-size:18px}.controls .gold{font-size:15px;padding:10px 3px}.hero{padding-top:22svh}header b{letter-spacing:0}#chats{height:200px}.hero .tag:before,.hero .tag:after{width:25px}}
-</style><div id="app"></div><dialog id="modal"></dialog><div id="toast"></div>
+#find:not(:empty){margin:10px;padding:10px 16px;border-left:3px solid var(--g);background:#233539;font-size:15px}#find strong{font-size:16px}.bar .pill{display:inline-flex;align-items:center;font-size:13px}#map text{user-select:none}</style><div id="app"></div><dialog id="modal"></dialog><div id="toast"></div>
 <script>
 /*core*/
 const $=id=>document.getElementById(id),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -14,14 +14,14 @@ function pop(t){held=-1;modal.innerHTML=t+gold('닫기','modal.close()');modal.s
 function page(body,tag=''){
  $('app').innerHTML='<header><b>☾　야간 추리극장</b>'+btn('게임 방법','rules()','small')+'</header><main>'+(tag?'<section class="panel"><div class="tag center">'+tag+'</div>'+body+'</section>':body)+'</main><footer><span>WOLYEONG HOTEL</span>'+(live?btn('나가기','exitGame()','small'):tag?btn('첫 화면','home()','small'):'✧　1936')+'</footer>';scrollTo(0,0)
 }
-function rules(){pop('<h2>연회의 초대</h2><h3>01　사건 전 90초</h3>방향키 · WASD · 화면 패드로 이동하세요. 복도 위쪽 문을 향해 계속 걸으면 방에 들어갑니다. 아래쪽으로 나오고, 복도 오른쪽 계단에서 위아래로 이동해 층을 바꾸세요. 빛나는 물건 근처에서 E를 눌러 임무를 순서대로 수행하세요. 임무는 개인 보너스입니다.<h3>02　건배주</h3>20~79초 사이에 범인은 지정된 방에서 붉은 버튼 또는 F로 독을 넣어야 합니다. 실패하면 사건을 예방한 수사팀 승리입니다. 일반 조사로도 잔을 옮기므로 잔을 만진 사람이 반드시 범인은 아닙니다.<h3>03　증언과 거짓말</h3>같은 공간의 사람만 볼 수 있어요. 목격 기록은 개인용입니다. 토론에서는 누구나 거짓말할 수 있습니다. 옷핀 단서와 증언을 비교하세요. 봇은 정해진 규칙으로 대답합니다.<h3>04　투표</h3>4분 또는 전원 준비 후 투표를 시작합니다. 60초 뒤 미투표는 기권 처리됩니다. 범인이 단독 최다 득표자면 수사팀 승리, 동률이면 범인 승리입니다.<p>온라인은 최대 7명이며 빈자리는 봇이 채웁니다. 한 기기 모드는 기존 카드 규칙으로 진행합니다.</p>')}
+function rules(){pop('<h2>연회의 초대</h2><h3>01　사건 전 150초</h3>방향키 · WASD · 화면 패드로 이동하세요. 복도 위쪽 문을 향해 계속 걸으면 방에 들어갑니다. 아래쪽으로 나오고, 복도 오른쪽 계단에서 위아래로 이동해 층을 바꾸세요. 물건 옆에서 E를 누르거나 물건을 눌러 수색하세요. 단서는 소지품에 저장됩니다. 수색한 물건은 목격자에게 보이지만, 발견한 내용은 본인만 알아요. 각자의 목적과 사건 투표의 성패는 별개입니다.<h3>02　건배주</h3>20~139초 사이에 범인은 지정된 방에서 붉은 버튼 또는 F로 독을 넣어야 합니다. 실패하면 사건을 예방한 수사팀 승리입니다. 잔을 살펴보는 행동도 똑같이 보이므로 잔을 만진 사람이 반드시 범인은 아닙니다.<h3>03　증언과 거짓말</h3>같은 공간의 사람만 볼 수 있어요. 목격 기록은 개인용입니다. 토론에서는 누구나 거짓말할 수 있습니다. 옷핀 단서와 증언을 비교하세요. 봇은 정해진 규칙으로 대답합니다.<h3>04　투표</h3>4분 또는 전원 준비 후 투표를 시작합니다. 60초 뒤 미투표는 기권 처리됩니다. 범인이 단독 최다 득표자면 수사팀 승리, 동률이면 범인 승리입니다.<p>온라인은 최대 7명이며 빈자리는 봇이 채웁니다. 한 기기 모드는 기존 카드 규칙으로 진행합니다.</p>')}
 function home(){
  live=false;screen='';invite='';history.replaceState(null,'',location.pathname)
  page('<section class="hero"><div class="tag">MURDER MYSTERY</div><h1>월영호텔의 <span>밤</span></h1><div class="eng">A NIGHT AT WOLYEONG</div><p class="novel">폭풍이 섬을 삼킨 밤, 연회가 시작된다.<br>자정의 건배를 막을 수 있을까?</p>'+gold('온라인으로 함께하기','setup(false)')+'<div class="row">'+btn('혼자 하기','setup(true)')+btn('한 기기 모드',"location.href='/classic'")+'</div>'+(session?btn('진행 중인 방으로 복귀','resume()','small'):'')+'</section>')
 }
 function count(){return '<div class="row"><label>봇 포함 총인원</label><select id="count">'+[4,5,6,7].map(x=>'<option '+(x===5?'selected':'')+' value="'+x+'">'+x+'명</option>').join('')+'</select></div>'}
 function setup(solo){
- page('<h2>'+(solo?'혼자 하기':'온라인 연회')+'</h2><label>내 별명<input id="nick" maxlength="10" placeholder="여행자"></label><p></p>'+(solo?count()+'<article>내 역할<div class="grid">'+btn('수사팀','connect(true,0,1)')+btn('범인','connect(true,0,2)')+'</div></article>'+gold('무작위 역할로 시작','connect(true,0,0)'):'<label>초대 코드<input id="code" placeholder="8자리 코드" maxlength="8" value="'+esc(invite)+'" style="text-transform:uppercase"></label>'+gold('초대받은 방 입장','connect(false,1)')+btn('새 방 만들기','connect(false,0)','full'))+'<p><small>별명만 사용해 주세요. '+(solo?'나머지 인물은 봇이 연기합니다.':'친구와 코드를 공유하고 서로 다른 기기에서 접속하세요.')+' 연결이 끊기면 같은 탭을 새로고침해 복귀할 수 있습니다.</small></p>',solo?'SOLO':'ONLINE')
+ page('<h2>'+(solo?'혼자 하기':'온라인 연회')+'</h2><label>내 별명<input id="nick" maxlength="10" placeholder="여행자"></label><p></p>'+(solo?count()+'<div class="row" style="margin-top:12px"><label>등장인물</label><select id="role"><option value="-1">무작위</option>'+roles.map(([name,job],i)=>'<option value="'+i+'">'+job+' · '+name+'</option>').join('')+'</select></div>'+ '<article>내 역할<div class="grid">'+btn('수사팀','connect(true,0,1)')+btn('범인','connect(true,0,2)')+'</div></article>'+gold('무작위 역할로 시작','connect(true,0,0)'):'<label>초대 코드<input id="code" placeholder="8자리 코드" maxlength="8" value="'+esc(invite)+'" style="text-transform:uppercase"></label>'+gold('초대받은 방 입장','connect(false,1)')+btn('새 방 만들기','connect(false,0)','full'))+'<p><small>별명만 사용해 주세요. '+(solo?'나머지 인물은 봇이 연기합니다.':'친구와 코드를 공유하고 서로 다른 기기에서 접속하세요.')+' 연결이 끊기면 같은 탭을 새로고침해 복귀할 수 있습니다.</small></p>',solo?'SOLO':'ONLINE')
 }
 function exitGame(){pop('<h2>연회에서 나갈까요?</h2><p>'+(g.stage==='lobby'?'대기실에서 퇴장합니다.':'진행 중인 게임의 시간은 계속 흐릅니다.')+'</p>'+btn('나가기','leave()','full'))}
 async function leave(){modal.close();live=false;held=-1;if(g.stage==='lobby'){try{await post({...session,op:'leave'})}catch{}remember(null)}home()}
@@ -31,7 +31,7 @@ async function post(data){let r=await fetch('/api',{method:'POST',headers:{'Cont
  let v=await r.json();if(v.error)throw Error(v.error);return v}
 async function connect(solo,join,mode){
  if(busy)return;busy=true
- let data={op:join?'join':'create',key:crypto.randomUUID(),code:$('code')?.value.trim().toUpperCase(),name:$('nick').value,solo,count:Number($('count')?.value),mode:['random','detect','killer'][mode]}
+ let data={op:join?'join':'create',key:crypto.randomUUID(),code:$('code')?.value.trim().toUpperCase(),name:$('nick').value,solo,role:Number($('role')?.value),count:Number($('count')?.value),mode:['random','detect','killer'][mode]}
  try{let v=await post(data);remember({key:data.key,code:v.code});openGame(v)}catch(e){toast(e.message)}finally{busy=false}
 }
 async function resume(){if(busy)return;busy=true;try{openGame(await post(session))}catch(e){if(/단장|만료/.test(e.message)){remember(null);home()}toast(e.message)}finally{busy=false}}
@@ -68,9 +68,9 @@ function portrait(i){
 }
 function notebook(){return '<h3>내 목격 수첩</h3><div class="feed" id="notes"></div>'}
 function logs(){let el=$('notes');if(el)el.innerHTML=g.log.slice().reverse().map(([t,m])=>'<div class="line"><time>'+clock(t)+'</time>'+esc(m)+'</div>').join('')||'<small>같은 공간의 인물과 행동이 자동으로 기록됩니다.</small>'}
-function identity(){return '<h3>'+nameOf(g.i)+' · '+roles[me().id][1]+'</h3><span class="pill">'+(g.bad?'범인':'수사팀')+'　'+pin(g.i)+'색 핀</span><p>'+roles[me().id][2]+'</p>'}
+function identity(){return '<h3>'+nameOf(g.i)+' · '+roles[me().id][1]+'</h3><span class="pill">'+(g.bad?'범인':'수사팀')+'　'+pin(g.i)+'색 핀</span><p>'+g.mission.motive+'</p>'}
 function walk(){
- page('<div id="game"><section class="board"><div class="status"><strong id="place"></strong><span class="clock" id="time"></span><span id="left"></span></div><div id="quick"></div><svg id="map" viewBox="0 0 750 450"></svg><div id="brief" class="intro"></div><div class="controls"><div class="pad">'+[0,3,2,1].map(d=>'<button aria-label="'+['위','오른쪽','아래','왼쪽'][d]+'" onpointerdown="press(event,'+d+')">'+['▲','▶','▼','◀'][d]+'</button>').join('')+'</div><div><button id="act" class="gold" onclick="actNow(false)"></button><div id="crime"></div></div></div><div class="center"><small>방향키 / WASD 이동　·　E 행동　·　문 쪽으로 계속 걸어 출입</small></div></section><aside class="sidebar">'+identity()+'<div id="todo"></div>'+notebook()+'</aside></div>')
+ page('<div id="game"><section class="board"><div class="status"><strong id="place"></strong><span class="clock" id="time"></span><span id="left"></span></div><div id="quick"></div><svg id="map" viewBox="0 0 750 450"></svg><div id="brief" class="intro"></div><div class="controls"><div class="pad">'+[0,3,2,1].map(d=>'<button aria-label="'+['위','오른쪽','아래','왼쪽'][d]+'" onpointerdown="press(event,'+d+')">'+['▲','▶','▼','◀'][d]+'</button>').join('')+'</div><div><button id="act" class="gold" onclick="actNow(false)"></button><div id="crime"></div></div></div><div id="find"></div><div class="center"><small>방향키 / WASD 이동　·　E 행동　·　문 쪽으로 계속 걸어 출입</small></div></section><aside class="sidebar">'+identity()+'<div id="todo"></div>'+notebook()+'</aside></div>')
 }
 const furniture=[
 '<path d="M-34 14v-33h68v33z" fill="#634938"/><path d="M-30 9v-22h10V9m6 0v-19h8V9M2 9v-22h9V9m8 0v-20h10V9" stroke="#c19564" stroke-width="5"/>',
@@ -79,6 +79,25 @@ const furniture=[
 '<rect x="-32" y="-16" width="64" height="34" rx="6" fill="#38434a"/><ellipse rx="22" ry="13" fill="#d19c67"/><ellipse rx="17" ry="9" fill="#813d2e"/><path d="M12 0l16 -22" stroke="#e7cc97" stroke-width="5"/>',
 '<ellipse rx="41" ry="20" fill="#e6c598"/><ellipse rx="36" ry="15" fill="#9e5047"/><path stroke="#f8e8b8" stroke-width="6" d="M0 -16V6m-14 -18v14m28 -14v14"/>',
 '<rect x="-27" y="-16" width="54" height="35" rx="4" fill="#28272a"/><circle r="14" fill="#cfa97a"/><circle r="10" fill="#384957"/><circle cx="4" cy="-4" r="3" fill="#ddd"/>']
+const paper='<path d="M-25 -22H25V22H-25Z" fill="#f2d498" stroke="#754b38" stroke-width="3"/><path d="M-17 -12H12M-17 -5H18M-17 2H14M-17 9H3" stroke="#744c3a" stroke-width="2"/>'
+const chest='<rect x="-33" y="-20" width="66" height="42" rx="5" fill="#805337" stroke="#cda16f" stroke-width="3"/><path d="M-32 -4H32M-22 -20V22M22 -20V22" stroke="#352822" stroke-width="4"/><rect x="-5" y="-9" width="10" height="12" fill="#edbe76"/>'
+const wine='<ellipse cy="18" rx="36" ry="8" fill="#a37b50" stroke="#ebc087" stroke-width="2"/><path d="M-14 -24Q-20 4 0 4Q20 4 14 -24Z" fill="#fce8cf88" stroke="#fff2d2" stroke-width="2"/><path d="M-13 -13Q-13 2 0 2T13 -13Z" fill="#a43541"/><path d="M0 4V17M-10 17H10" stroke="#ffe6c4" stroke-width="3"/>'
+const bench='<path d="M-29 2V24M29 2V24" stroke="#623e28" stroke-width="7"/><rect x="-34" y="-17" width="68" height="29" rx="4" fill="#995c36" stroke="#d59b57" stroke-width="3"/>'
+const decor=[
+ furniture[0],'<rect x="-26" y="-24" width="52" height="48" rx="4" fill="#425058" stroke="#bf9c68" stroke-width="4"/><circle r="11" fill="#222e33" stroke="#cba46b" stroke-width="3"/><path stroke="#ffe0ac" d="M0 0V-10"/>',bench+'<g transform="translate(-5 -8) scale(.48)">'+paper+'</g>',
+ '<path d="M0 0V24M-17 24H17" stroke="#c59860" stroke-width="4"/><g transform="translate(0 -9) scale(.72)">'+paper+'</g>',furniture[1],'<rect x="-13" y="-21" width="26" height="16" rx="5" fill="none" stroke="#d69554" stroke-width="5"/>'+chest,
+ furniture[2],wine,bench+'<rect x="-26" y="-15" rx="6" width="52" height="18" fill="#54766a"/>',
+ chest,wine,paper,
+ '<rect x="-24" y="-28" width="48" height="56" fill="#383139" stroke="#d8ab5a" stroke-width="5"/><circle cy="-8" r="10" fill="#ddb788"/><path d="M-18 20Q0 -14 18 20" fill="#9a5146"/>',wine,'<path d="M-9 -23L-25 -15L-32 9L-22 14L-16 3V23H16V3L22 14L32 9L25 -15L9 -23L0 -13Z" fill="#3b435b" stroke="#b8a682" stroke-width="3"/><path d="M0 -13V22" stroke="#d3b172" stroke-width="2"/>',
+ chest+'<circle r="14" fill="#282528" stroke="#aeb5b7" stroke-width="4"/>',furniture[5],'<path d="M-42 -16H42" stroke="#dbb381" stroke-width="2"/>'+[-22,5].map(x=>'<rect x="'+x+'" y="-14" width="21" height="29" fill="#47505c" stroke="#fbedd2" stroke-width="4"/>').join('')
+]
+function furnishings(r,x,y){
+ let here=objectAt(x,y)
+ return [0,1,2].map(k=>{
+ let o=r*3+k,cx=173+k*202,lit=here===o,red=g.bad&&!g.armed&&o===g.dish*3+1
+ return '<g style="cursor:pointer" onclick="inspect('+o+')"><ellipse cx="'+cx+'" cy="233" rx="68" ry="20" fill="#080e1399" stroke="'+(red?'#ff8265':lit?'#ffdf6d':'#ddc599')+'" stroke-width="'+(lit?4:2)+'" stroke-dasharray="8 5"/><g transform="translate('+cx+' 206) scale(1.44)">'+decor[o]+'</g>'+plaque(cx,113,items[o][0],lit,150)+'<rect x="'+(cx-78)+'" y="88" width="156" height="158" fill="transparent"/></g>'
+ }).join('')
+}
 function arch(x,name,marked){
  return '<g transform="translate('+x+' 5)"><path d="M-65 103V40Q0 -27 65 40V103" fill="#211819" stroke="#d1a461" stroke-width="6"/><path d="M-54 102V44Q0 -12 54 44V102" fill="#69412e" stroke="#ac7750" stroke-width="3"/><path d="M0 20V103" stroke="#241d1c" stroke-width="3"/><circle cx="9" cy="78" r="4" fill="#f1c470"/><circle cx="-9" cy="78" r="4" fill="#f1c470"/>'+plaque(0,54,name,marked,152)+'</g>'
 }
@@ -86,10 +105,10 @@ function plaque(x,y,t,mark,w=156){
  return '<g transform="translate('+x+' '+y+')"><rect x="'+(-w/2)+'" y="-20" width="'+w+'" height="39" rx="6" fill="#091b20" stroke="'+(mark?'#ffdf7e':'#aa8d63')+'" stroke-width="'+(mark?3:1.5)+'"/><text y="7" text-anchor="middle" font-weight="bold" font-size="21" fill="'+(mark?'#ffdf7e':'#f1ddbc')+'">'+t+'</text></g>'
 }
 function draw(x,y){
- let r=room(x,y),goal=g.bad&&!g.armed?g.dish:g.tasks[g.done],exit=goal==null?null:nextExit(r,goal)
+ let r=room(x,y),goal=g.mission.target!=null?Math.floor(g.mission.target/3):g.bad&&!g.armed?g.dish:null,exit=goal==null?null:nextExit(r,goal)
  let s='<defs><linearGradient id="carpet" x2="0" y2="1"><stop stop-color="#0005"/><stop offset=".6" stop-color="#0000"/><stop offset="1" stop-color="#0006"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffe099" stop-opacity=".65"/><stop offset="1" stop-color="#e79436" stop-opacity="0"/></radialGradient><pattern id="tile" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#4c4239"/><path d="M0 30L30 0L60 30L30 60Z" fill="#655849" stroke="#ac9676" stroke-width="1"/></pattern></defs>'
  if(r<6){
- s+='<svg width="750" height="450" viewBox="'+(r%3*661+5)+' '+(r<3?5:401)+' 651 386" preserveAspectRatio="none"><image width="1983" height="793" href="/rooms.webp"/></svg><rect width="750" height="450" fill="#07162433"/><rect width="750" height="450" fill="url(#carpet)"/><ellipse cx="375" cy="230" rx="68" ry="22" fill="#080e13aa" stroke="'+(goal===r?'#ffdb68':'#c4a576')+'" stroke-width="3" stroke-dasharray="9 5"/><g transform="translate(375 203) scale(1.55)">'+furniture[r]+'</g>'+plaque(375,124,goal===r?'✦ '+jobs[r]:jobs[r],goal===r)+plaque(375,424,'▼ '+rooms[hall(r)],!!exit,180)
+ s+='<svg width="750" height="450" viewBox="'+(r%3*661+5)+' '+(r<3?5:401)+' 651 386" preserveAspectRatio="none"><image width="1983" height="793" href="/rooms.webp"/></svg><rect width="750" height="450" fill="#07162433"/><rect width="750" height="450" fill="url(#carpet)"/>'+furnishings(r,x,y)+plaque(375,424,'▼ '+rooms[hall(r)],!!exit,180)
  }else{
  s+='<rect width="750" height="450" fill="url(#tile)"/><rect width="750" height="105" fill="'+(r===8?'#273748':'#24403b')+'"/><path stroke="#ba976c" stroke-width="6" d="M0 102H750M0 6H750"/>'
  if(r===7){
@@ -116,24 +135,54 @@ function draw(x,y){
  $('map').innerHTML=s
 }
 let predicted
+function actionLabel(o){
+ return o===0?'책장에서 찾기':o===3?'악보대에서 악보 넘기기':items[o][0]+' '+items[o][1]
+}
+function bag(){
+ let m=g.mission
+ return '<h3>'+m.title+'</h3><div class="bar">'+[0,1,2].map(j=>m.bag[j]?btn('✓ '+m.bag[j].title,'readClue('+j+')'):'<span class="pill">'+(j+1)+'　미발견</span>').join('')+'</div>'
+}
+function readClue(j){
+ let c=g.mission.bag[j]
+ pop('<div class="tag center">PRIVATE</div><h2>'+c.title+'</h2><small>'+clock(c.t)+' · '+rooms[Math.floor(c.o/3)]+' / '+items[c.o][0]+'</small><article class="clue">'+c.desc+'</article>')
+}
 function paint(){
  predicted=[me().x,me().y];for(let d of pending)predicted=move(...predicted,d)
- let task=g.tasks[g.done],tip=task==null?'개인 임무 완료':rooms[task]+' · '+jobs[task]
- if(task!=null)tip=(hall(task)===6?'1층 ':'2층 ')+tip;let secret=g.bad?(g.armed?'독을 넣었습니다. 알리바이를 만드세요.':'1층 '+rooms[g.dish]+'에서 F로 독 넣기 · '+(g.t<20?'시작 20초 후 가능':Math.max(0,80-g.t)+'초 남음')):''
- $('todo').innerHTML=(secret?'<p class="warn">'+secret+'</p>':'')+'<h3>개인 임무 '+g.done+' / 3</h3>'+g.tasks.map((j,i)=>'<div class="'+(i<g.done?'done':'')+'">'+(i===g.done?'✦ ':'· ')+(hall(j)===6?'1층 ':'2층 ')+rooms[j]+'　'+jobs[j]+'</div>').join('')+'<p></p>'
- $('quick').textContent=secret||tip
+ let m=g.mission,task=Math.floor(m.target/3),tip=m.target==null?'개인 목표 달성':(hall(task)===6?'1층 ':'2층 ')+rooms[task]+' · '+actionLabel(m.target)
+ let secret=g.bad?(g.armed?'독을 넣었습니다. 알리바이를 만드세요.':'1층 '+rooms[g.dish]+' 건배주에 F로 독 넣기 · '+(g.t<20?'시작 20초 후 가능':Math.max(0,duration-10-g.t)+'초 남음')):''
+ $('todo').innerHTML=(secret?'<p class="warn">'+secret+'</p>':'')+bag()+'<p><strong>'+tip+'</strong></p>'
+ $('quick').textContent=tip+(secret?' / '+secret:'')
  $('brief').innerHTML=g.t<0?identity()+'<strong>'+tip+' · '+Math.ceil((g.start-g.now)/1000)+'초 후 시작</strong>':''
- $('time').textContent=clock(Math.max(g.t,0));$('left').textContent='건배까지 '+(90-Math.max(0,g.t))+'초'
+ $('time').textContent=clock(Math.max(g.t,0));$('left').textContent='건배까지 '+(duration-Math.max(0,g.t))+'초'
+ let f=m.feedback
+ if(f&&$('find').dataset.seq!==String(f.seq)){
+ $('find').dataset.seq=f.seq
+ $('find').innerHTML='<strong>'+f.title+'</strong>　'+f.text
+ }
  logs();position()
 }
 function position(){
- let [x,y]=predicted,r=room(x,y);draw(x,y)
+ let [x,y]=predicted,r=room(x,y),o=objectAt(x,y);draw(x,y)
  $('place').textContent=(r<6?(hall(r)===6?'1층 ':'2층 '):'')+rooms[r]
- $('act').disabled=!near(x,y)||g.t<0
- $('act').textContent=r===7?'위 · 아래로 이동':r>=6?'문 쪽으로 이동':near(x,y)?(g.tasks[g.done]===r?jobs[r]:'주변 조사')+' E':'물건에 접근'
- $('crime').innerHTML=g.bad&&!g.armed&&r===g.dish&&near(x,y)&&g.t>=20&&g.t<80?btn('독 넣기 F','actNow(true)','dangerbtn'):''
+ $('act').disabled=o<0||g.t<0
+ $('act').textContent=r===7?'위 · 아래로 이동':r>=6?'문 쪽으로 이동':o>=0?actionLabel(o)+' E':'물건에 접근'
+ $('crime').innerHTML=g.bad&&!g.armed&&o===g.dish*3+1&&g.t>=20&&g.t<duration-10?btn('독 넣기 F','actNow(true)','dangerbtn'):''
 }
-function actNow(b){if(g.stage==='walk'&&g.t>=0&&near(...predicted))send(b?'poison':'act')}
+function inspect(o){
+ if(objectAt(...predicted)!==o)return toast(items[o][0]+' 가까이 이동하세요.')
+ actNow(false)
+}
+function choose(target,choice){modal.close();send('act',{target,choice})}
+function actNow(b){
+ if(g.stage!=='walk'||g.t<0||modal.open)return
+ let o=objectAt(...predicted),m=g.mission
+ if(o<0)return toast('먼저 물건에 가까이 가세요.')
+ if(b&&(!g.bad||o!==g.dish*3+1||g.armed))return
+ held=-1
+ if(!b&&o===m.target&&m.choices){
+ pop('<div class="tag center">PRIVATE</div><h2>'+m.question+'</h2><details><summary>단서 다시 읽기 · '+m.bag[1].title+'</summary>'+m.bag[1].desc+'</details>'+m.choices.map((c,j)=>btn(c,'choose('+o+','+j+')','full')).join(''))
+ }else send(b?'poison':'act',{target:o})
+}
 function stride(){
  if(!live||screen!=='walk'||g.t<0||held<0||modal.open||pending.length>=8||Date.now()<nextMove)return
  let old=room(...predicted);predicted=move(...predicted,held);pending.push(held);nextMove=Date.now()+(old===room(...predicted)?155:480);position()
@@ -147,7 +196,7 @@ onblur=onpointercancel=onpointerup=()=>held=-1
 function group(){return '<div class="meet">'+g.p.map((p,i)=>'<div><svg viewBox="-18 -25 36 46">'+portrait(i)+'</svg>'+nameOf(i)+(p.bot?' ᴮ':'')+'<br>'+pin(i)+'색 핀</div>').join('')+'</div>'}
 function discussion(){
  let vote=g.stage==='vote'
- page('<div id="game"><section class="board"><div class="status"><strong>연회장 · '+(vote?'비밀 투표':'긴급 소집')+'</strong><span id="timer" class="clock"></span></div><h2>'+(vote?'범인은 누구인가요?':'자정, 마지막 건배')+'</h2><article class="clue">백도진이 잔을 비운 직후 쓰러졌다. '+clock(g.kill)+', '+rooms[g.dish]+'의 건배주에 독이 들어갔다. 잔에 남은 핀 도금은 '+pin(g.sus[0])+'색이다.</article>'+group()+'<div id="chats"></div>'+(vote?'<div id="ballot"></div>':'<form onsubmit="chat(event)"><div class="send"><select id="ask"><option value="-1">전체</option>'+g.p.map((p,i)=>p.bot?'<option value="'+i+'">'+nameOf(i)+'에게 질문</option>':'').join('')+'</select></div><div class="send"><input id="msg" maxlength="140" autocomplete="off" placeholder="내가 본 것 또는 알리바이"><button>전송</button></div></form><div id="ready"></div>')+'</section><aside class="sidebar">'+identity()+'<p>임무 '+g.done+' / 3 완료</p>'+notebook()+'<p>수첩은 나만 볼 수 있습니다. 같은 방에서 잔을 옮긴 사람이 여럿일 수 있어요.</p></aside></div>')
+ page('<div id="game"><section class="board"><div class="status"><strong>연회장 · '+(vote?'비밀 투표':'긴급 소집')+'</strong><span id="timer" class="clock"></span></div><h2>'+(vote?'범인은 누구인가요?':'자정, 마지막 건배')+'</h2><article class="clue">백도진이 잔을 비운 직후 쓰러졌다. '+clock(g.kill)+', '+rooms[g.dish]+'의 건배주에 독이 들어갔다. 잔에 남은 핀 도금은 '+pin(g.sus[0])+'색이다.</article>'+group()+'<div id="chats"></div>'+(vote?'<div id="ballot"></div>':'<form onsubmit="chat(event)"><div class="send"><select id="ask"><option value="-1">전체</option>'+g.p.map((p,i)=>p.bot?'<option value="'+i+'">'+nameOf(i)+'에게 질문</option>':'').join('')+'</select></div><div class="send"><input id="msg" maxlength="140" autocomplete="off" placeholder="내가 본 것 또는 알리바이"><button>전송</button></div></form><div id="ready"></div>')+'</section><aside class="sidebar">'+identity()+'<p>개인 목표 '+g.done+' / 3</p>'+bag()+notebook()+'<p>수첩은 나만 볼 수 있습니다. 같은 방에서 잔을 옮긴 사람이 여럿일 수 있어요.</p></aside></div>')
  logs()
 }
 function chat(e){e.preventDefault();let text=$('msg').value.trim();if(text){send('chat',{text,ask:Number($('ask').value)});$('msg').value=''}}
@@ -160,7 +209,7 @@ function refreshChat(){
 }
 function result(){
  let top=Math.max(...g.counts),win=g.prevent||g.counts[g.k]===top&&g.counts.filter(c=>c===top).length===1
- page('<h2>'+(g.prevent?'사건을 막았습니다':win?'수사팀 승리':'범인 승리')+'</h2>'+group()+'<article class="clue"><h3>'+nameOf(g.k)+' · '+roles[g.p[g.k].id][1]+'</h3>'+roles[g.p[g.k].id][2]+'<br><br>'+(g.prevent?'범인이 잔에 독을 넣지 못했다. 백도진은 무사히 건배를 마쳤다.':clock(g.kill)+'에 '+rooms[g.dish]+'에서 백도진의 잔에 독을 넣었다. '+(win?'참가자들은 진범을 밝혀냈다.':'범인은 추적을 피했다.'))+'</article>'+g.p.map((p,i)=>'<div class="line">'+nameOf(i)+' · '+roles[p.id][1]+'　임무 '+p.done+'/3　'+(g.prevent?'':g.counts[i]+'표')+'</div>').join('')+gold('첫 화면으로','home()'),'EPILOGUE')
+ page('<h2>'+(g.prevent?'사건을 막았습니다':win?'수사팀 승리':'범인 승리')+'</h2>'+group()+'<article class="clue"><h3>'+nameOf(g.k)+' · '+roles[g.p[g.k].id][1]+'</h3>'+roles[g.p[g.k].id][2]+'<br><br>'+(g.prevent?'범인이 잔에 독을 넣지 못했다. 백도진은 무사히 건배를 마쳤다.':clock(g.kill)+'에 '+rooms[g.dish]+'에서 백도진의 잔에 독을 넣었다. '+(win?'참가자들은 진범을 밝혀냈다.':'범인은 추적을 피했다.'))+'</article>'+g.p.map((p,i)=>'<div class="line">'+nameOf(i)+' · '+roles[p.id][1]+'　'+(g.prevent?'':g.counts[i]+'표')+'<br><strong>'+(p.done===3?'달성':'미달성')+' · '+p.title+'</strong><br>'+p.outcome+'</div>').join('')+gold('첫 화면으로','home()'),'EPILOGUE')
 }
 try{session=JSON.parse(sessionStorage.wol)}catch{}
 if(invite&&invite!==session?.code)setup(false);else {home();if(session)resume()}
