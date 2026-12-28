@@ -1,395 +1,331 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preload" as="image" href="/rooms.webp"><title>월영호텔의 밤 · 연회의 초대</title>
-<style>/*theme*/
-body{margin:0}button{touch-action:manipulation}a{color:var(--g)}.hero .novel{margin:22px 0}.hero .row{max-width:308px;margin:auto}.hero .row button{margin:0;font-size:16px;padding:10px 4px}.hero button{width:100%}.panel{max-width:560px}section>h2{text-align:center}select{font:inherit;padding:9px;color:#ffe4ad;background:#0b2328;border:var(--b);border-radius:6px;max-width:100%}#toast{position:fixed;z-index:10;top:12px;left:50%;transform:translateX(-50%);background:#742a25;color:white;padding:12px 20px;border-radius:12px;width:max-content;max-width:95%}#toast:empty{display:none}#game{width:min(1310px,96%);margin:auto;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(275px,1fr);gap:16px;align-items:start}.board,.sidebar{background:#071c22f5;border:var(--b);border-radius:14px;padding:14px}.board{position:relative}.sidebar{padding:20px}#map{height:auto;aspect-ratio:5/3;width:100%;display:block;margin:0;touch-action:none}.status{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.clock{font:22px Georgia;color:var(--g)}.pad{display:grid;grid-template-columns:repeat(3,44px);gap:3px;touch-action:none;user-select:none}.pad button{padding:2px;touch-action:none;min-height:42px;color:var(--g);font-size:20px}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}.controls{display:flex;align-items:center;justify-content:space-around;gap:10px;margin-top:14px}.controls .gold{margin:0;font-size:16px}.controls>div+div{width:min(320px,55%)}.feed{max-height:220px;overflow:auto;font-size:14px}.line{border-top:1px solid #ffffff14;padding:7px 0}.line time{font:14px Georgia;color:#e3bc80;margin-right:10px}.sidebar p{font-size:15px;margin:6px 0 12px}.sidebar h3{margin:0 0 6px}.pill{background:#203e40;color:#f6d497;display:inline-block;padding:2px 10px;border-radius:16px;font-size:14px}.done{text-decoration:line-through;opacity:.6}.roster{display:flex;flex-wrap:wrap;gap:5px}.dangerbtn{background:#883e34;color:#fff;margin-top:7px;padding:7px;width:100%}.bigcode{text-align:center;font:34px Georgia;letter-spacing:4px;color:var(--g);padding:12px}#chats{height:260px;overflow:auto}.send{display:flex;gap:6px;margin-top:8px}.send input{min-width:0}.send button{flex:none}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bar button{font-size:14px;padding:5px 9px;min-height:34px}.intro{position:absolute;inset:12% 7% auto;background:#051b20fa;text-align:center;border:var(--b);border-radius:14px;padding:20px;box-shadow:0 0 0 200vmax #0005;z-index:3}.intro:empty{display:none}#app:has(#game) header{padding:10px 3%}#app:has(#game) footer{padding:12px 3%}#app:has(#game) main{align-items:start}.warn{color:#ffb8a0}.meet{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px auto}.meet div{text-align:center;font-size:13px;max-width:80px}.meet svg{display:block;margin:auto;width:42px;height:55px}.hero .tag{font-size:12px}#quick{display:none}
-@media(max-width:850px){#game{display:block}.sidebar{margin:10px 0}.board{padding:7px}.intro{top:3%;padding:12px;inset-inline:3%}.intro h2{font-size:22px;margin:0}.intro p{margin:3px 0}#quick{display:block;margin:5px;font-size:14px;color:#f1d299}.controls{margin:8px 0}.status{font-size:14px}.clock{font-size:18px}.controls .gold{font-size:15px;padding:10px 3px}.hero{padding-top:22svh}header b{letter-spacing:0}#chats{height:200px}.hero .tag:before,.hero .tag:after{width:25px}}
-#find:not(:empty){margin:10px;padding:10px 16px;border-left:3px solid var(--g);background:#233539;font-size:15px}#find strong{font-size:16px}.bar .pill{display:inline-flex;align-items:center;font-size:13px}#map text{user-select:none}
-#game{grid-template-columns:minmax(0,1.42fr) minmax(325px,1fr);max-width:1080px;align-items:start;margin:10px auto}.board,.sidebar{padding:clamp(14px,2.2vw,28px)}.board h2{margin:12px 0 4px;text-align:left}#game .gold{margin-top:10px}#game .grid{margin:10px 0;gap:8px}.grid button{font-size:16px;padding:12px 5px}.paper{background:#e7d8bc;color:#382d24;border-left:3px solid #c2985a;padding:14px;border-radius:6px;line-height:1.65;margin:12px 0}.paper b{color:#7b4527}.bar button{flex:1;white-space:nowrap}.bar{flex-wrap:nowrap;gap:5px}.sidebar select,.board select{width:100%}.speaker{padding:8px 0;border-bottom:1px solid #ffffff1c}.speaker b{color:#dabc88}.scroll{max-height:270px;overflow:auto;font-size:15px}.status{gap:6px;flex-wrap:wrap}.gold:disabled{cursor:wait}.action{width:100%;text-align:left;margin-top:7px;display:flex;justify-content:space-between;gap:8px}.action span{color:var(--g)}.pic{aspect-ratio:4.5/1;background-image:linear-gradient(90deg,#081c2266,#081c2211),url(/rooms.webp);background-size:300% auto;border:var(--b);border-radius:7px;margin:12px 0}.row select{min-width:0}.secret{color:#c8d9c7}.sidebar .gold{font-size:16px}.panel h2{text-align:center}#game .clock{font-size:17px}.board p{margin:6px 0 10px}.panel .grid{margin:16px 0}.hero button{margin:10px auto}#app:has(#game) main{display:block}#app:has(#game) header{padding:14px 4%}#game button:disabled{cursor:default}.current{background:#183839;border-color:#c7a86a}.muted{font-size:14px;color:#b1c6c4}.mini{font-size:14px;padding:7px 10px;min-height:36px}.new{background:#bb8051;color:#111c20;border-radius:50%;padding:0 4px}#toast{max-width:min(94%,500px);text-align:center}#game .pill{font-size:14px}#side .bar button{padding-inline:5px}@media(max-width:850px){#game{display:flex;flex-direction:column;gap:4px}.board,.sidebar{width:100%;margin:3px 0}.board h2{font-size:24px}.scroll{max-height:220px}.pic{aspect-ratio:5.5/1}.bar button{font-size:14px}header b{font-size:14px}}
-.quest{padding:14px 0;margin:10px 0;border-block:var(--b)}.quest h2{font-size:22px;line-height:1.4;margin:8px 0}.quest details,.recent{border:none;padding:5px 0;margin:4px 0;background:none;font-size:14px}.recent{padding:8px 10px;background:#173035}.quest small,.quest strong{display:block;margin-top:5px}.step{color:#f0d3a3;line-height:1.6}.floorRow{display:grid;grid-template-columns:26px repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin:8px 0}.floorRow button{padding:9px 2px}.incident,.witness,.question{background:#372728;border-left:3px solid #da8765;padding:9px 12px;margin:9px 0;color:#ffddc8;font-size:15px}.witness{background:#203a3d;border-color:var(--g);color:#f5deac}.question{background:#132e35;color:#eff4ed;border-color:#89b7ba}.question button{float:none}.report{line-height:1.7;background:#e7daba;color:#38271c;border-radius:6px;padding:14px}.dock{display:none}
-@media(max-width:850px){
- body{line-height:1.55;font-size:16px;-webkit-text-size-adjust:100%}#app:has(#game) header{padding:8px 14px}#app:has(#game) footer{padding:12px 16px calc(74px + env(safe-area-inset-bottom))}#game{width:min(100% - 16px,510px);margin:0 auto;gap:0}#game .board,#game .sidebar{padding:14px;min-width:0;border-radius:12px}#game .sidebar{display:none}#game.showSide .board{display:none}#game.showSide .sidebar{display:block}#game .sidebar>.bar{display:none}#game .quest{padding:9px 0;margin:8px 0}#game .quest h2{font-size:20px;letter-spacing:-.6px;margin:7px 0}#game .status{gap:5px}#game .pill{font-size:13px}#game .status small{font-size:13px}#game #location h3{margin:6px 0;font-size:19px}#game .pic{aspect-ratio:5/1}#game button{min-height:44px;line-height:1.35}#game .action{padding:12px 14px}#game .scroll{max-height:38svh}.dock{display:flex;position:fixed;z-index:5;bottom:0;left:0;right:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#05191ff7;border-top:var(--b);gap:4px;justify-content:center}.dock button{flex:1;max-width:124px;min-width:0;font-size:15px;padding:9px 1px;min-height:44px}.dock .current{background:#e6c78d;color:#152929;font-weight:700}header button.small,footer button.small{min-height:40px}#game .send select{min-width:0}#game .send button{max-width:46%}#game .send input,#game select{font-size:16px}dialog{width:calc(100% - 26px);max-height:85svh}#game .step{font-size:15px}.hero .meta{flex-wrap:wrap}.hero{padding:20svh 12px 10px}.hero .novel{font-size:16px}#app:has(.hero){overflow-x:hidden}#app:has(#game){justify-content:flex-start}.panel{padding:16px;min-width:0}.panel h2{font-size:24px}.board .mini{padding:7px 11px}main{min-width:0}#game .grid button{font-size:15px}.quest summary{min-height:28px}#game .sidebar .scroll{overflow-wrap:anywhere}
-}
-#caseBoard{width:min(96%,610px);margin:auto;overflow-wrap:anywhere}#caseBoard .talk{border-top:var(--b);padding-top:8px;margin:8px 0 0}#caseBoard button{min-height:42px}#caseBoard .mini{padding:7px 10px;font-size:14px}#caseBoard .send{align-items:center}#caseBoard .send select{width:47%;font-size:16px}#caseBoard .send small{flex:1}#caseBoard #msg{flex:1;margin:0;font-size:16px}#chat{height:clamp(135px,29dvh,320px);overflow-wrap:anywhere;overscroll-behavior:contain}#sheet .paper{margin:6px 0;max-height:22dvh;overflow:auto;min-height:96px}#caseBoard .status{margin:0 0 6px}#caseBoard form button{padding:10px 14px}dialog{overflow-wrap:anywhere}
-@media(max-width:650px){#caseBoard{padding:12px}#app:has(#caseBoard) header{padding:6px 14px}#caseBoard .speaker{line-height:1.5}#caseBoard .floorRow{margin:4px 0}#caseBoard .mini{padding:7px}#caseBoard .quest{margin-top:14px}}
-.sceneArt{position:relative;overflow:hidden;border-radius:9px;border:var(--b);margin:12px 0 3px}.sceneArt img{display:block;width:100%;height:auto}.sceneArt button{position:absolute;inset:0 50% 0 0;width:50%;height:100%;padding:0;margin:0;border:0;box-shadow:none;background:transparent}.sceneArt button+button{inset:0 0 0 50%}.sceneArt button:focus-visible,.sceneArt button:hover{outline:2px solid #f9d799;outline-offset:-3px;background:#f9d7990c}.detailArt{width:100%;aspect-ratio:1;background:url(/scene.webp) no-repeat;background-size:200% auto;border-radius:9px}.sceneArt+small{display:block;text-align:center;margin-bottom:12px}.pic{background-size:100% 100%,300% auto}
-.proof{display:flex;align-items:flex-start;gap:12px;padding:10px 0;line-height:1.65;text-align:left;word-break:keep-all;overflow-wrap:anywhere}.proof+.proof{border-top:1px solid #96714366}.proof button{flex:0 0 32%;max-width:146px;min-width:0;padding:0!important;margin:0;border:0;overflow:hidden}.tile{display:block;width:100%;aspect-ratio:1;border-radius:6px;box-shadow:inset 0 0 0 2px #21160e}.proof button:hover{outline:2px solid #ba925e}.proof>span{flex:1;min-width:0}#sheet .paper:has(.proof){max-height:29dvh}#sheet .proof{font-size:15px}#zoom{width:min(440px,93vw)}#zoom .tile{max-width:48dvh;margin:auto}#peer{width:100%;margin:10px 0}#letters{height:28dvh;overflow-wrap:anywhere}#notices{position:fixed;inset:10px 5% auto;margin:auto;max-width:490px;background:#ffedca;color:#392519;padding:14px;border-radius:10px;box-shadow:0 4px 20px #0009;z-index:90;pointer-events:none}#notices[hidden]{display:none}[data-leave]{font:700 21px monospace}#caseBoard .status.talk{gap:5px}#caseBoard .status.talk b{font-size:15px}#caseBoard .status.talk button{padding-inline:7px}
-</style><div id="notices" role="alert" hidden></div><dialog id="zoom"></dialog><div id="app"></div><dialog id="modal"></dialog><div id="toast"></div>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080d1c"><title>공백 30분 · 오르비스의 유언</title>
+<style>
+*{box-sizing:border-box}html{background:#050916;color:#f3f7ff;color-scheme:dark;--ice:#77f6ed;--line:#293954;--mute:#a4b6cf;--rose:#ff9f97;font:16px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}body{margin:0;background:radial-gradient(ellipse at top,#172545,transparent 75%);min-height:100dvh}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:#14203a;border-radius:12px;min-height:44px;padding:10px 14px}button{font-weight:650;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.98)}button:hover{border-color:#8bf3e4}button:disabled{opacity:.46;cursor:default}button:focus-visible,input:focus,select:focus{outline:2px solid var(--ice)}input,select{width:100%;min-width:0;background:#080f20}input[type=checkbox]{width:18px;min-height:auto;height:18px;accent-color:var(--ice);vertical-align:middle}p{margin:12px 0}h1,h2,h3{line-height:1.25;letter-spacing:-.045em;margin:12px 0}small,.sub{font-size:13px;color:var(--mute)}b,.aqua{color:var(--ice)}.mono{font:700 12px/1.6 ui-monospace,monospace;color:var(--ice);letter-spacing:.17em}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.spread{justify-content:space-between}.stack{display:grid;gap:10px}.primary{color:#05182a;background:linear-gradient(115deg,#9afcef,#58e7ec);border-color:#92f7f2;font-weight:850}.full{width:100%;margin-top:10px}.danger{color:#ffb6ab;border-color:#88515b;background:#361e31}.mute{color:var(--mute)}.mini{font-size:14px;min-height:36px;padding:7px 11px}.ghost{background:#060b1cb5;border-color:#7e9ace54}.center{text-align:center}#app{min-height:100dvh;display:grid;place-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.cover{position:relative;isolation:isolate;width:min(100%,620px);min-height:max(100dvh,610px);padding:clamp(20px,4dvh,50px) 7% 24px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;overflow:hidden}.cover:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#00021423,transparent 55%,#03091be8 80%,#050916),url(/pulse.webp) 50% 49%/100% 100% no-repeat}.cover h1{font-size:clamp(56px,11vw,83px);line-height:1;letter-spacing:-.085em;margin:15px auto 12px;text-shadow:-2px 1px #4885be,2px -1px #a967bb;font-weight:950}.cover h1 i{font-style:normal;color:var(--ice);margin-left:8px}.cover .title{font-weight:500;letter-spacing:.38em;color:#cce4ff;font-size:15px}.cover footer{width:min(100%,370px);margin:auto auto 0}.cover footer p{font-size:15px;text-shadow:0 2px 4px black}.cover footer button{min-height:53px}.cover footer .row button{flex:1}.cover .help{border:none;background:none;margin-top:4px;color:#acc5df;font-size:14px;min-height:38px}.panel,dialog{width:min(94vw,470px);padding:22px;background:linear-gradient(150deg,#162441,#0a1124 60%);border:1px solid #354463;border-radius:22px;box-shadow:0 18px 72px #0007}.panel{margin:12px auto}dialog{max-height:90dvh;overflow:auto;color:inherit;overscroll-behavior:contain}dialog::backdrop{background:#020617ba;backdrop-filter:blur(5px)}.code{font:700 31px monospace;letter-spacing:.08em;text-align:center;color:var(--ice);margin:20px 0}.entry{padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.entry button{flex:none}.intro{width:min(100%,500px);padding:18px}.intro h2{font-size:28px}.story{background:#101a31;border:1px solid var(--line);padding:18px;border-radius:0 0 18px 18px;min-height:170px}.story p{font-size:17px;line-height:1.75}.scene{position:relative;aspect-ratio:1.3;overflow:hidden;border-radius:18px 18px 0 0;border:1px solid var(--line);background:#030719}.scene canvas{position:absolute;top:-7%;width:100%}.scene:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0e182701 0 3px,#1218262b 3px 4px),linear-gradient(transparent 68%,#040913ad);pointer-events:none}.story .mono{font-size:13px}.sheetHead{position:sticky;top:-22px;z-index:2;background:#111d35;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:12px}.sheetHead h2{font-size:20px}.proof{display:flex;align-items:flex-start;gap:13px;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}.proof>div{flex:1}.art{display:block;margin:0 auto;width:100%;aspect-ratio:1;background-image:url(/traces.webp);background-size:400% 300%;border-radius:12px}.proof button.art{width:30%;min-height:0}.proof p{margin:6px 0;font-size:15px}.heroArt{max-width:min(270px,44dvh);margin:0 auto 14px}.screen{width:min(100% - 20px,490px);padding:8px 0 12px;align-self:start;margin:auto;position:relative}.hud{padding:3px 2px 9px}.hud h2{font-size:19px;margin:1px 0}.hud .mono{font-size:11px}.hud .mini{padding:5px 9px}.map{position:relative;margin:auto;width:min(100%,max(315px,59dvh));overflow:hidden;border-radius:15px;box-shadow:0 0 0 1px #6ea1d058,0 6px 20px #0006}.map canvas{display:block;width:100%;touch-action:none}.task{background:#101a30;border:1px solid var(--line);border-radius:13px;margin:10px 0 0;padding:9px 11px;min-height:62px;font-size:14px}.task b{display:block;font-size:14px}.task>div{flex:1}.task .mini{flex:none}.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 5px}.joystick{position:relative;touch-action:none;user-select:none;flex:none;width:clamp(94px,14dvh,126px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#203350,#101a33);border:1px solid #41567d;display:grid;place-items:center;color:#869fc5;font-size:13px}.joystick span{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start}.joystick i{display:block;width:44%;aspect-ratio:1;border-radius:50%;border:1px solid #86b1d9;background:linear-gradient(145deg,#6685ae,#283e64);box-shadow:0 6px 12px #0006;pointer-events:none}.commands{flex:1;display:grid;gap:7px}.commands button{width:100%;min-height:48px;padding:9px 5px}.nav{display:flex;gap:5px;padding:0 1px}.nav button{font-size:13px;min-width:0;flex:1;padding:8px 0;border-radius:10px}.nav button.active{background:#195558}.notice{background:#123c46;border:1px solid #317384;color:#bcfff0;padding:9px 12px;border-radius:10px;margin-top:8px;font-size:14px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.dangerText{color:var(--rose)}.chat{height:32dvh;overflow:auto;overscroll-behavior:contain;padding-right:4px;font-size:15px}.chat div{padding:9px 0;border-bottom:1px solid var(--line)}.chat b{font-size:13px}.send{display:flex;gap:6px;margin-top:9px}.send button{flex:none}.paper{border:1px solid #324462;border-radius:12px;padding:13px;background:#080e1e;line-height:1.65;margin:12px 0}.phone{background:#080f20;border:2px solid #364763;border-radius:22px;padding:12px}.phone .entry{font-size:15px}.puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.puzzle button{font:700 21px monospace;min-height:57px}.lit{background:var(--ice);color:#11203a}.ring{font-size:48px;letter-spacing:.15em;text-align:center;margin:20px auto}.dial{width:110px;height:110px;border-radius:100%;border:1px dashed #6186b8;position:relative;display:grid;place-items:center}.dial span{display:block;font-size:54px;line-height:1}.dial i{position:absolute;inset:0;font-style:normal;color:var(--ice);font-size:19px;line-height:1;text-align:center}#toast{position:fixed;left:50%;transform:translateX(-50%);top:15px;max-width:92%;width:max-content;background:#eefff7;color:#08162a;border-radius:12px;padding:11px 16px;z-index:20;pointer-events:none;box-shadow:0 4px 20px #0006}#toast:empty{display:none}#errors{color:#ffb7a2;font-size:14px;margin-top:8px}.label{font-size:13px;color:#8eaacc}.log{font:700 14px monospace;padding:6px 0;color:#8dcde6}.miniBook{max-height:22dvh;overflow:auto}.miniBook .proof{margin:0;padding:5px 0}.miniBook .art{max-width:88px}.miniBook p{font-size:14px}.heroArt .art{border-radius:16px}.swap{animation:flash .3s ease-out}@keyframes flash{from{opacity:.2}to{opacity:1}}@media(min-width:650px){.cover{padding-inline:45px}.screen{width:min(91vw,570px)}.map{width:min(100%,max(385px,60dvh))}.commands{margin-left:40px}.controls{padding-inline:24px}}@media(max-height:720px){.hud{padding-bottom:5px}.controls{padding:6px 0}.task{min-height:48px;margin-top:6px}.joystick{width:90px}.commands button{min-height:40px;padding:6px}.map{width:min(100%,max(270px,54dvh))}.screen{padding-top:3px}.hud h2{font-size:17px}.nav button{min-height:40px}}
+</style>
+<div id="app"></div><dialog id="sheet"></dialog><div id="toast"></div>
 <script>
-/*core*/
-const $=id=>document.getElementById(id),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const btn=(t,a,c='')=>'<button class="'+c+'" onclick="'+a+'">'+t+'</button>',gold=(t,a)=>btn(t,a,'gold'),modal=$('modal')
-let g=null,session=null,screen='',busy=false,queue=[],pending=[],held=-1,nextMove=0,notice,seq=0,invite=location.hash.slice(1).toUpperCase(),live=false,meeting=false
-const colors=['#e07b65','#78b1c8','#c096d6','#7db992','#dfb563','#ea92af','#93a0ec']
-function toast(t){$('toast').textContent=t;clearTimeout(notice);notice=setTimeout(()=>$('toast').textContent='',3300)}
-function pop(t){if($('notices'))document.body.append($('notices'));held=-1;modal.innerHTML=t+gold('닫기','modal.close()');modal.showModal()}
-function page(body,tag=''){
- $('app').innerHTML='<header><b>☾　야간 추리극장</b>'+btn('게임 방법','rules()','small')+'</header><main>'+(tag?'<section class="panel"><div class="tag center">'+tag+'</div>'+body+'</section>':body)+'</main><footer><span>WOLYEONG HOTEL</span>'+(live?btn('나가기','exitGame()','small'):tag?btn('첫 화면','home()','small'):'✧　1936')+'</footer>';scrollTo(0,0)
-}
-const actName=o=>o===0?'책장에서 찾기':items[o][0]+' '+items[o][1]
-const name=i=>titleFor(g.p[i]),short=i=>name(i)+' · '+roles[g.p[i].id][1]
-const suspects=()=>g.p.map((p,i)=>i).filter(i=>i!==g.officer)
-const options=(arr)=>arr.map(([id,t])=>'<option value="'+id+'">'+t+'</option>').join('')
-let sideOpen=false,place=-1,tab=0,lastTurn='',lastChat='',noticeCount=0
-function rules(){pop('<h2>여섯 명의 손님</h2><p>경찰 1명과 용의자 5명이 무작위로 정해집니다. 용의자 중 한 명은 범인이고, 다른 한 명은 비밀 조력자입니다.</p><h3>사건 전 · 4턴</h3><p>용의자만 움직입니다. 장소를 고른 뒤 물건을 하나 조사하거나 주변을 관찰하세요. 모든 선택은 동시에 처리됩니다. 같은 방에 있으면 서로의 행동을 목격하지만 찾은 내용은 알 수 없습니다. 잘못 고르면 한 턴을 씁니다.</p><h3>현장 보존 · 메인홀</h3><p>현장과 부검 결과를 읽고 첫 질문에 공개 답변하세요. 거짓말과 답변 거부가 가능합니다. 모두가 답하면 경관이 봉쇄를 풉니다.</p><h3>추가 수사 · 기본 10턴</h3><p>시간제한 없이 각자 행동 하나를 고릅니다. 경관의 첫 추가 질문부터 새 임무가 열립니다. 모두 또는 한 명에게 횟수 제한 없이 질문하세요. 귓속말은 두 사람만 볼 수 있습니다. 답변이 끝나야 다음 턴으로 넘어갑니다. 봇은 질문의 핵심어와 행적, 개인 목표에 따라 답합니다.</p><p>개인 물건과 히든 임무는 혼자일 때만 성공합니다. 공동 의뢰를 받은 사람은 각자 서명하세요. 임무를 마치면 퇴장을 요청할 수 있습니다. 요청하면 실시간으로 3분이 주어집니다. 경관이 지목하지 않으면 호텔을 떠납니다. 범인이 떠나면 즉시 경관이 패배합니다.</p><h3>개인별 결말</h3><p>경찰이 단 한 명을 지목합니다. 범인은 사건 후 물증 하나를 숨길 수 있지만 이미 확보된 기록은 남습니다. 경찰은 검거, 범인은 살해 후 도주, 나머지는 배정된 임무 완수와 지목 회피가 성공 조건입니다. 조력자는 경찰에게 증거를 한 번 비밀리에 전달할 수 있습니다.</p><small>퇴장 유예 3분은 혼자 할 때도 적용됩니다. 친구와 할 때는 사건 전 한 턴에 50초입니다. 시간이 끝나면 관찰로 처리되고 범인은 마지막 기회에 자동으로 범행합니다.</small>')}
+/*shared*/
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const button=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',primary=(t,f)=>button(t,f,'primary full'),mini=(t,f)=>button(t,f,'mini'),page=t=>$('app').innerHTML=t
+const slide=(title,t)=>'<div class="row spread sheetHead"><h2>'+title+'</h2>'+mini('닫기','closeBox()')+'</div>'+t+'<div id="errors"></div>'
+let g=null,session=null,live=false,seq=0,busy=false,queue=[],next=0,clock=0,step=0,tab='',room=-1,pos=null,change=null,keys={},joy={x:0,y:0},dest=null,read=0,peer=-1,leaf=0,puzzle=null,toastTimer,dirty=false,walkUntil=0,characters=new Map()
+let invite=location.hash.slice(1).toUpperCase()
+const art=n=>'<span class="art" style="background-position:'+((n%4)*100/3)+'% '+(Math.floor(n/4)*50)+'%"></span>'
+const pname=j=>nameOf(g.players[j]),who=j=>'<span class="dot" style="background:'+cast[g.players[j].id][2]+'"></span>'+pname(j)
+const guestList=()=>g.players.map((_,j)=>j).filter(j=>j!==g.c)
+const opts=(js,all=false)=>(all?'<option value="-1">모두에게</option>':'')+js.map(j=>'<option value="'+j+'">'+pname(j)+' · '+cast[g.players[j].id][1].split(' · ')[0]+'</option>').join('')
+function toast(t){if($('sheet').open&&$('errors')){$('errors').textContent=t;return}$('toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3500)}
+function stop(){keys={};joy={x:0,y:0};dest=null;if($('nub'))$('nub').style.transform=''}
+function box(title,text,mode='other'){stop();tab=mode;$('sheet').innerHTML=slide(title,text);if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0}
+function closeBox(){tab='';$('sheet').close();stop()}
+$('sheet').oncancel=()=>{tab='';stop()}
+function help(){box('플레이 가이드','<b>01　사라진 30분</b><p>수사관 한 명과 관계자 다섯 명이 함께합니다. 관계자는 자신이 범인인지조차 모릅니다. 하나의 사건에 상속인과 범인이 겹칠 수도 있습니다.</p><b>02　저택 탐색</b><p>방향키·WASD·화면 조이스틱으로 걷거나 바닥을 누르세요. 좌우 문을 지나면 다음 방으로 이동합니다. 빛나는 지점 근처에서 조사하고 장치의 신호를 맞추세요. 수사관은 잠기지 않은 기록을 즉시 읽습니다.</p><b>03　휴대폰과 수첩</b><p>자료를 찾으면 내 기록이 복원됩니다. 수첩에서 자료를 공개하거나 한 번 잠글 수 있습니다. 잠긴 기록은 현장에서 사본을 복구할 수 있어요. 공개 채팅과 귓속말에서 거짓말도 가능합니다.</p><b>04　유언 집행</b><p>단서 3개부터 관계자는 상속인과 범인을 추리해 청구서를 봉인합니다. 첫 청구 후 3분 또는 수사관의 최종 지목으로 종료됩니다. 지목된 사람은 상속받지 못합니다. 지정 상속인이 자신을 알아보고 청구하면 우선권이 있습니다. 그 외에는 정확한 추리와 임무 성과로 상속합니다.</p><p>봇은 한국어 핵심어와 자신이 찾은 자료로 대답합니다. 혼자일 때도 경관에 지원할 수 있어요.</p>')}
 function home(){
- live=false;screen='';invite='';history.replaceState(null,'',location.pathname)
- page('<section class="hero"><div class="tag">MURDER MYSTERY</div><h1>월영호텔의 <span>밤</span></h1><div class="eng">A NIGHT AT WOLYEONG</div><p class="novel">다섯 사람은 저마다 다른 비밀을 안고 섬에 왔다.<br>자정이 지나면, 경찰이 도착한다.</p><div class="meta"><span>등장인물 6명</span><span>역할 무작위</span><span>선택형 추리극</span></div>'+gold('친구와 플레이','setup(false)')+btn('혼자 플레이','setup(true)','full')+(session?btn('진행 중인 방으로 복귀','resume()','small'):'')+'</section>')
+ live=false;queue=[];seq++;closeBox();g=null;step=0;peer=-1;read=0;dmRead=0;leaf=0
+ page('<section class="cover"><div><div class="mono">ORBIS　/　MEMORY PULSE</div><h1>공백<i>30</i>분</h1><div class="title">오르비스의 유언</div></div><footer><p>상속인이 될 사람도, 회장을 죽인 사람도<br>그날의 마지막 30분을 기억하지 못한다.</p><div class="row">'+button('혼자 플레이','setup(true)','ghost')+button('친구와 플레이','setup(false)','primary')+'</div>'+(session?primary('이어서 플레이','resume()'):'')+button('게임 방법　↗','help()','help')+'</footer></section>')
 }
+function panel(tag,t){page('<section class="panel"><div class="row spread"><span class="mono">'+tag+'</span>'+mini('첫 화면','home()')+'</div>'+t+'<div id="errors"></div></section>')}
 function setup(solo){
- page('<h2>'+(solo?'혼자 플레이':'친구와 플레이')+'</h2><p>'+(solo?'한 명을 맡고 나머지 다섯 명은 봇이 연기합니다.':'친구를 초대하세요. 최대 6명이 참여하며 빈자리는 봇이 채웁니다.')+' 희망하면 경관으로 지원할 수 있어요.</p><label>내 별명<input id="nick" maxlength="10" placeholder="여행자"></label><label><input id="volunteer" type="checkbox" style="width:auto;margin-right:8px">경관 지원하기</label><br><small>지원자가 여러 명이면 그중 한 명을 추첨해요.</small><p></p>'+(solo?gold('배역 배정 후 시작','connect(true,0)'):'<label>초대 코드<input id="code" placeholder="8자리 코드" maxlength="8" value="'+esc(invite)+'" style="text-transform:uppercase"></label>'+gold('초대받은 방 입장','connect(false,1)')+btn('새 방 만들기','connect(false,0)','full'))+'<p><small>별명만 사용하세요. 연결이 끊기면 같은 탭을 새로고침해 복귀할 수 있습니다.</small></p>',solo?'SOLO':'ONLINE')
+ panel(solo?'SOLO　/　01':'ONLINE　/　06','<h2>'+(solo?'혼자 플레이':'친구와 플레이')+'</h2><p class="mute">'+(solo?'나머지 다섯 명은 봇이 맡습니다.':'초대 코드를 공유해 최대 6명이 함께 플레이하세요. 빈자리는 봇이 채웁니다.')+'</p><div class="stack"><input id="nick" placeholder="내 별명" maxlength="10" aria-label="별명"><label><input type="checkbox" id="vol"> 수사관 지원하기</label><small>지원자가 여럿이면 그중 한 명을 추첨합니다.</small>'+(solo?primary('게임 시작','connect(1,0)'):'<input id="code" maxlength="8" aria-label="초대 코드" placeholder="초대 코드 8자리" value="'+esc(invite)+'">'+button('코드로 입장','connect(0,1)')+primary('새 방 만들기','connect(0,0)'))+'</div>')
 }
-function exitGame(){pop('<h2>연회에서 나갈까요?</h2><p>'+(g.stage==='lobby'?'대기실에서 퇴장합니다.':'첫 화면에서 다시 돌아올 수 있습니다.')+'</p>'+btn('나가기','leave()','full'))}
-async function leave(){modal.close();live=false;held=-1;if(g.stage==='lobby'){try{await post({...session,op:'leave'})}catch{}remember(null)}home()}
-function remember(s){session=s;try{sessionStorage.wol=JSON.stringify(s)}catch{}}
-async function post(data){let r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(8000)})
- if(!r.headers.get('content-type')?.includes('application/json'))throw Error('서버에 연결할 수 없습니다.')
- let v=await r.json();if(v.error)throw Error(v.error);return v}
-async function connect(solo,join,mode){
+async function api(b){
+ let r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:AbortSignal.timeout(9000)})
+ let v=await r.json();if(v.error)throw Error(v.error);return v
+}
+function save(s){session=s;try{sessionStorage.pulse=s?JSON.stringify(s):''}catch{}}
+async function connect(solo,join){
  if(busy)return;busy=true
- let data={volunteer:$('volunteer').checked,op:join?'join':'create',key:crypto.randomUUID(),code:$('code')?.value.trim().toUpperCase(),name:$('nick').value,solo}
- try{let v=await post(data);remember({key:data.key,code:v.code});openGame(v)}catch(e){toast(e.message)}finally{busy=false}
+ try{let key=crypto.randomUUID(),v=await api({op:join?'join':'create',key,solo:!!solo,name:$('nick').value,code:$('code')?.value.trim(),volunteer:$('vol').checked});save({code:v.code,key});openGame(v)}
+ catch(e){toast(e.message)}finally{busy=false}
 }
-async function resume(){if(busy)return;busy=true;try{openGame(await post(session))}catch(e){if(/단장|만료/.test(e.message)){remember(null);home()}toast(e.message)}finally{busy=false}}
-function openGame(v){live=true;screen='';lastTurn='';tab=0;place=-1;queue=[];lastChat='';history.replaceState(null,'','/');update(v)}
-function send(op,more={}){
- if(queue.some(b=>b.op===op))return
- queue.push({op,step:g.steps,phase:g.stage,turn:g.turn,...more});sync()
-}
-let due=0,skew=0
+async function resume(){try{openGame(await api(session))}catch(e){if(/만료|새 방/.test(e.message)){save(null);home()}toast(e.message)}}
+function openGame(v){seq++;live=true;invite='';history.replaceState(null,'','/');g=null;step=0;pos=null;room=-1;dirty=false;change=null;characters.clear();queue=[];stop();apply(v)}
+function send(op,data={}){if(!live)return;queue.push({op,...data});sync()}
 async function sync(){
- if(!live||busy||g.stage==='end')return
- busy=true;let ref=session,b=queue.shift()||{}
- try{let v=await post({...session,...b});if(live&&session===ref){
- update(v)
- if(v.stage==='investigate'&&b.op==='visit'&&v.report?.turn===b.turn){
- modal.close();pop('<div class="tag center">FIELD NOTE</div><h2>'+rooms[v.report.r]+' 조사 결과</h2><div class="report">'+reportHTML(v.report)+'</div><p>개인 수첩에 기록했습니다.</p>')
- }else if($('location')&&b.op==='visit')locations()
- }}
- catch(e){toast(e.message);if($('location'))locations()}
- finally{busy=false;due=Date.now()+1150;if(queue.length)sync()}
-}
-setInterval(()=>{exitClocks();if(live&&g&&(!g.solo||g.p.some(p=>p.leaving))&&Date.now()>due)sync();if($('countdown')&&g?.deadline)$('countdown').textContent=Math.max(0,Math.ceil((g.deadline-Date.now()-skew)/1000))+'초'},200)
-function update(v){
- let prior=g,old=screen
- g=v;skew=v.now-Date.now()
- changes(v,prior);if(v.mail)refreshMail()
- if(v.stage==='end'&&$('notices'))document.body.append($('notices'))
- if(v.stage==='end'&&$('zoom').open)$('zoom').close()
- if(v.stage==='lobby'){
- if(old!=='lobby'||prior.i!==v.i||prior.p[v.i]?.volunteer!==v.p[v.i].volunteer)lobby()
- screen='lobby'
- $('guests').innerHTML=g.p.map((p,i)=>'<div class="line">'+esc(p.name)+(i===0?'　♛ 방장':'')+(p.volunteer?' · 경관 지원':'')+'</div>').join('')+'<small>남은 '+(6-g.p.length)+'자리는 시작할 때 봇으로 채워집니다.</small>';return
+ if(!live||busy||!session)return
+ busy=true;let s=seq,task=queue.shift(),move=false
+ if(!task&&dirty&&g.stage==='play'){task={op:'move',...pos,d:change};dirty=false;move=true}
+ try{
+ let v=await api({...session,...task})
+ if(!live||seq!==s)return
+ if(move&&task.d){pos={...v.position};change=null;dirty=false;dest=null}
+ apply(v)
+ if(task?.op==='scan'&&g.stage==='play'){
+ if(g.found.some(f=>f.n===task.n))showProof(task.n)
+ else toast('조사 지점에 조금 더 가까이 가세요.')
  }
- if(v.stage==='investigate'){
- if(old!==v.stage){reviewed=false;modal.close();caseKey='';book=false;leaf=0;place=-1;caseDraft='';addressee=-1;scrollTo(0,0)}
- if(prior?.turn!==v.turn||!v.opened||prior?.waiting!==v.waiting)place=-1
- if(prior?.turn!==v.turn&&!v.cop)scrollTo(0,0)
- screen=v.stage;lastTurn=v.turn;caseScreen();exitClocks();return
+ if(['publish','hide'].includes(task?.op)&&tab==='proof')showProof(task.n)
+ if(task?.op==='file'&&g.stage==='play'){if(g.players[g.c].bot&&g.allFiled)box('청구서 봉인 완료','<p>지금 수사를 끝내거나 마감까지 더 조사할 수 있습니다.</p>'+primary('수사 결과 바로 보기',"send('resolve')")+button('탐색 계속','closeBox()','full'))
+ else {closeBox();toast('청구서를 봉인했습니다. 남은 시간을 확인하세요.')}}
+ }catch(e){if(move){dirty=true}if(task||!move&&/만료/.test(e.message))toast(e.message)}
+ finally{busy=false;next=Date.now()+(dirty?80:g?.stage==='play'?540:1150);if(queue.length)sync()}
+}
+setInterval(()=>{if(live&&Date.now()>=next&&(g?.stage!=='end'))sync();if($('clock'))$('clock').textContent=timeLeft()},100)
+function timeLeft(){if(!g.deadline)return '22:04　LIVE';let t=Math.max(0,Math.ceil((g.deadline-Date.now()-clock)/1000));return '마감 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function apply(v){
+ let prev=g;g=v;clock=v.now-Date.now()
+ let changed=prev?.stage!==g.stage
+ if(changed){closeBox();scrollTo(0,0);stop()}
+ if(g.stage==='lobby'){if(changed||JSON.stringify(prev.players)!==JSON.stringify(g.players))lobby();return}
+ if(g.stage==='intro'){if(changed||g.players[g.i].ready)intro();return}
+ if(g.stage==='end'){live=false;save(null);ending();return}
+ if(changed){pos={...g.position};playUI()
+ if(prev?.stage==='intro')box('공개실 · 22:04','<div class="mono">차도윤 경위</div><p>“모두 자리에 계십시오. 이미 사망한 줄 아셨던 유태건 회장이 방금 이 저택에서 살해됐습니다.”</p><p>'+(g.cop?'다섯 사람의 눈이 내게 쏠린다. 지워진 30분을 복원해 범인을 찾아야 한다.':'“그럼… 내가 회장을 죽였을 수도 있다는 거야?”')+'</p><small>'+cast[g.me][3]+'</small>'+primary('탐색 시작','closeBox()'))
  }
- let changed=old!==v.stage||lastTurn!==v.turn
- if(changed){
- screen=v.stage;lastTurn=v.turn;place=-1;if(screen==='end'||!modal.querySelector('.report'))modal.close()
- sideOpen=false;if(old!==screen){tab=screen==='verdict'?1:0;lastChat=''}
- if(screen==='end'){remember(null);result();return}
- if(g.cop&&screen==='before'){standby();$('ready').textContent=g.p.filter((p,i)=>p.ready&&i!==g.officer).length+' / 5명 선택';return}
- if(!$('mainPanel')||old!==screen)page('<div id="game"><section id="mainPanel" class="board"></section><aside id="side" class="sidebar"></aside><nav id="dock" class="dock"></nav></div>')
- renderMain();side();if(old===screen)scrollTo(0,0)
- }else if(g.cop&&screen==='before')standby()
- else if(screen!=='end'){
- if(prior.waiting!==v.waiting||prior.question!==v.question||prior.sent!==v.sent||prior.at!==v.at||prior.rest!==v.rest||prior.gathered!==v.gathered)renderMain()
- if(prior.spoke!==v.spoke||prior.asked!==v.asked||prior.sent!==v.sent||prior.intel?.length!==v.intel?.length)side()
+ if(!dirty&&!change&&!queue.some(t=>t.op==="move")&&pos.r===g.position.r&&dist(pos,g.position)>4)pos={...g.position}
+ if(prev?.stage==='play'&&g.deadline&&!prev.deadline)toast('첫 청구가 도착했습니다. 3분 후 유언장이 열립니다.')
+ if(prev?.stage==='play'&&g.mail.at(-1)?.num> (prev.mail.at(-1)?.num||0)&&g.mail.at(-1).from!==g.i)toast(pname(g.mail.at(-1).from)+' 님의 귓속말')
+ if(g.question&&g.question!==prev?.question)toast('수사관이 질문했습니다. 대화창을 확인하세요.')
+ if(tab==='chat'||tab==='dm')refreshMessages()
+ if(tab==='file'&&g.cop===false&&g.filed&&g.allFiled&&!prev.allFiled)filing()
+ hud()
+}
+function lobby(){
+ panel('PRIVATE ROOM','<h2>초대 대기실</h2><div class="code">'+g.code+'</div>'+button('초대 링크 복사','copyCode()','full')+g.players.map((p,i)=>'<div class="entry">'+esc(p.name)+(i===0?'　방장':'')+(p.volunteer?'　· 수사관 지원':'')+'</div>').join('')+'<p class="mute">봇 '+(6-g.players.length)+'명과 함께 시작합니다.</p>'+button(g.players[g.i].volunteer?'수사관 지원 취소':'수사관 지원',"send('volunteer',{on:!g.players[g.i].volunteer})",'full')+(g.i===0?primary('6명으로 시작',"send('start')"):'<p>방장이 시작하기를 기다립니다.</p>')+button('방 나가기','leave()','full ghost'))
+}
+async function copyCode(){let url=location.origin+'/#'+g.code;try{await navigator.clipboard.writeText(url);toast('초대 링크를 복사했어요.')}catch{box('초대 링크','<input readonly value="'+url+'">')}}
+async function leave(){if(g.stage==='lobby')try{await api({...session,op:'leave'})}catch{}save(null);home()}
+function intro(){
+ let cop=g.cop,ready=g.players[g.i].ready
+ let lines=cop?[
+ ['현장 경찰','경위님, 여기는 오르비스 그룹 유태건 회장의 집무실입니다. 오늘 밤 부고가 나간 뒤 유언장을 보러 다섯 명이 모였습니다.'],
+ ['현장 경찰','회장은 그때 살아 있었습니다. 책상 아래 혈흔도, 방금 발견된 시신도 유 회장의 것이 확실합니다.'],
+ ['법의관 · 긴급 부검 보고','사망 추정 시각은 21시 40분에서 22시 사이. 사인은 후두부 둔력 손상입니다. 상처에서 검은 유리 파편이 나왔습니다.'],
+ ['현장 경찰','22시 정각에 보안 펄스가 터졌습니다. 공개실에 있는 다섯 명 모두 직전 30분을 잊었어요. 경위님, 문을 열겠습니다.']
+ ]:[
+ [pname(g.i)+' · '+cast[g.me][1],'“아… 머리가 너무 어지러워. 나, 방금까지 뭘 하고 있었지?”'],
+ [pname(g.i),'“그래. 유태건 회장이 죽었다고 했어. 유언장을 보러 이 저택에 왔잖아. 그런데 왜 다들 저렇게 멍한 거야?”'],
+ ['내 휴대폰','22:00　보안 펄스 감지. 21:30부터 30분간의 기억에 접근할 수 없습니다. 손목 밴드에서 기록을 복구하세요.'],
+ ['공개실','의자 다섯 개가 일제히 삐걱인다. 누군가 잠긴 문을 열고 있다. 가슴에 경찰 배지가 보인다.']]
+ let [speaker,line]=lines[step]
+ page('<section class="intro"><div class="row spread"><span class="mono">ORBIS　/　'+(cop?'현장 감식':'기억 손실')+'</span><small>0'+(step+1)+' / 04</small></div><h2>'+(cop?'회장의 집무실':'유언장 공개실')+'</h2><div class="scene"><canvas id="stage" width="640" height="640"></canvas></div><div class="story"><div class="mono">'+speaker+'</div><p>'+line+'</p></div>'+(ready?'<div class="notice center">합류 대기 중　'+g.players.filter(x=>x.ready).length+' / 6</div>':primary(step===3?cop?'공개실로 들어가기':'문 쪽을 바라본다':'다음　→',step===3?"send('ready')":'step++;intro()'))+'</section>')
+}
+const roomImage=new Image();roomImage.src='/mansion.webp'
+const hair=['#45253a','#483a38','#233457','#162043','#e6ebfa','#26384c','#39445a']
+function sprite(c,id,x,y,phase,face=1,sitting=false,me=false,label=true){
+ const color=cast[id]?.[2]||'#889bb8',dark='#080e21',skin=['#ffd7b4','#dca988','#f5c4ac','#f8c59a','#ffdbb8','#dca987','#e9b48e'][id]
+ c.save();c.translate(x,y);c.fillStyle='#06112588';c.beginPath();c.ellipse(0,0,32,10,0,0,7);c.fill()
+ if(me){c.strokeStyle=color;c.lineWidth=3;c.stroke()}
+ c.save();c.scale(face*3.25,3.25)
+ let rect=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
+ if(sitting){rect(-9,-16,18,16,'#201826');rect(-8,-16,16,13,'#895e54');rect(-8,-16,16,1,'#e5b990')}
+ let leg=phase?Math.round(1.5*Math.sin(phase)):0
+ for(let a of [-1,1]){let l=a<0?-5:1;rect(l,-6,4,6-leg*a,dark);rect(l,-3-leg*a,4,2,'#384a6b')}
+ c.translate(0,-Math.abs(leg)*.4)
+ rect(-7,-13,14,9,dark);rect(-6,-13,12,8,id===5?'#264675':color);rect(-2,-13,4,8,'#15233e');rect(-1,-12,2,4,'#f8fbff')
+ for(let a of [-1,1]){let l=a<0?-8:5;rect(l,-12+leg*a,3,7,dark);rect(l,-11+leg*a,3,4,color);rect(l,-8+leg*a,3,2,skin)}
+ if(id===2||id===0)rect(-9,-19,4,12,hair[id])
+ rect(-8,-24,16,10,dark);rect(-6,-26,12,14,dark);rect(-4,-27,8,1,dark);rect(-7,-22,14,8,skin);rect(-5,-14,10,1,skin)
+ rect(-7,-24,14,4,hair[id]);rect(-5,-25,10,2,hair[id]);rect(-7,-22,2,7,hair[id]);rect(-5,-21,4,3,hair[id]);rect(-3,-24,6,1,id===4?'#ffffff':'#ffffff40')
+ if(id===0){rect(-8,-25,5,4,'#fa768c');rect(-10,-24,4,5,hair[id])}
+ if(id===1){rect(-6,-19,13,3,'#25304b');rect(-4,-19,3,2,'#deb998');rect(2,-19,3,2,'#deb998')}
+ if(id===2){rect(1,-21,6,2,hair[id]);rect(4,-22,3,1,color)}
+ if(id===3){rect(-9,-20,3,5,color);rect(6,-20,2,4,color);rect(-8,-24,2,6,color)}
+ if(id===4){rect(1,-23,5,4,hair[id]);rect(5,-22,2,4,hair[id])}
+ if(id===5||id===6){rect(-8,-26,16,5,'#122544');rect(-7,-26,14,1,color);rect(-6,-22,15,2,'#080d20');rect(0,-25,2,3,'#ffe39b')}
+ let blink=(Date.now()+id*414)%4000<130
+ rect(-3,-18,2,blink?1:3,dark);rect(3,-18,2,blink?1:3,dark);rect(-5,-15,2,1,'#ef947b');rect(5,-15,2,1,'#ef947b');rect(3,-10,2,1,'#ffefbc')
+ c.restore()
+ if(label){
+ let s=(me?'나 · ':'')+(cast[id]?.[0]||'경찰')
+ c.font='bold 17px system-ui';let w=c.measureText(s).width
+ tag(c,clamp(0,w/2+8-x,632-x-w/2),-104,s,me?'#06142a':'#fff',me?color:'#080f23e8',17)
  }
- if($('ready'))$('ready').textContent=g.p.filter((p,i)=>p.ready&&(screen!=='before'||i!==g.officer)).length+' / '+(screen==='before'?5:6)+'명 선택'
- refreshChat()
+ c.restore()
 }
-let leaf=0,book=false,caseKey='',caseDraft='',addressee=-1
-function tile(n,personal=false){
- let cols=personal?3:4,rows=personal?7:3
- return '<span class="tile" style="background-image:url(/'+(personal?'objects':'evidence')+'.webp);background-size:'+cols*100+'% '+rows*100+'%;background-position:'+((n%cols)*100/(cols-1))+'% '+(Math.floor(n/cols)*100/(rows-1))+'%"></span>'
+function tag(c,x,y,s,color,bg,size=18){
+ c.font='bold '+size+'px system-ui';let w=c.measureText(s).width+18;c.fillStyle=bg;c.beginPath();c.roundRect(x-w/2,y-size/2-6,w,size+12,8);c.fill();c.textAlign='center';c.fillStyle=color;c.textBaseline='middle';c.fillText(s,x,y)
 }
-function proof(n,line,personal=false){
- return '<div class="proof"><button type="button" aria-label="그림 확대" onclick="zoomProof(this,'+n+','+personal+')">'+tile(n,personal)+'</button><span>'+esc(line)+'</span></div>'
-}
-function zoomProof(el,n,personal){
- let viewer=$('zoom');if($('notices'))document.body.append($('notices'))
- viewer.innerHTML=tile(n,personal)+'<p>'+esc(el.nextElementSibling.textContent)+'</p>'+gold('닫기',"$('zoom').close()")
- viewer.showModal()
-}
-function reportHTML(a){return a.findings.map((x,k)=>proof(a.art[k],x)).join('')}
-function personalHTML(){
- if(!g.last)return ''
- let item=g.bag.at(-1),n=g.evidence?.findIndex(e=>g.last.includes(e[1]))??-1
- if(item&&g.last.includes('획득'))return proof(g.p[g.i].id*3+g.bag.length-1,g.last,true)+(n>=0?proof(g.art[n],g.evidence[n][1]):'')
- if(n>=0)return proof(g.art[n],g.last)
- if(g.last.includes('비쳤던 손'))return proof(2,g.last)
- if(g.last.includes('훼손'))return proof(9,g.last)
- return esc(g.last)
-}
-function tipHTML(){return g.intel.map((line,i)=>proof(g.intelArt[i],line)).join('')||'아직 제보가 없습니다.'}
-function exitClocks(){
- if(!g?.p)return
- document.querySelectorAll('[data-leave]').forEach(el=>{
- let left=Math.max(0,Math.ceil((+el.dataset.leave-Date.now()-skew)/1000))
- el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
- })
-}
-function exitPanel(){
- let leaving=suspects().filter(j=>g.p[j].leaving)
- return leaving.length?'<div class="incident" role="status">'+leaving.map(j=>'<div class="status"><b>'+name(j)+' · 퇴장까지</b><strong data-leave="'+g.p[j].leaveAt+'"></strong></div>').join('')+'3분이 지나면 호텔을 떠납니다.'+(g.cop?btn('지금 지목하기','accusation()','full mini'):'')+'</div>':''
-}
-let correspondent=-1,readCount=0
-function whisperChoices(){
- return g.p.map((p,i)=>i).filter(i=>i!==g.i&&!g.p[i].out&&(g.stage!=='before'||i!==g.officer))
-}
-function privateBox(){
- let valid=whisperChoices()
- if(!valid.length)return toast('현재 대화 가능한 사람이 없습니다.')
- let last=g.mail.filter(m=>m.to===g.i).at(-1)?.i
- if(valid.includes(last)&&readCount!==g.received)correspondent=last
- if(!valid.includes(correspondent))correspondent=valid[0]
- pop('<h2>귓속말</h2><small>선택한 상대와 나만 볼 수 있습니다. 공개 답변과 별개입니다.</small><select id="peer" aria-label="귓속말 상대" onchange="correspondent=+this.value;refreshMail()">'+options(valid.map(j=>[j,short(j)]))+'</select><div id="letters" class="scroll" role="log"></div><form class="send" onsubmit="privateSend(event)"><input maxlength="180" id="note" aria-label="귓속말 내용" placeholder="귓속말 입력"><button class="current">보내기</button></form>')
- $('peer').value=correspondent;refreshMail()
-}
-function privateSend(e){
- e.preventDefault()
- let text=$('note').value.trim()
- if(!text||!whisperChoices().includes(correspondent))return
- send('whisper',{j:correspondent,text});$('note').value=''
-}
-function refreshMail(){
- let box=$('letters')
- if(box&&modal.open){
- let rows=g.mail.filter(m=>m.i===correspondent||m.to===correspondent)
- let sig=JSON.stringify([correspondent,rows])
- if(box.dataset.sig!==sig){
- box.dataset.sig=sig;box.innerHTML=rows.map(m=>'<div class="speaker"><b>'+name(m.i)+'</b><br>'+esc(m.text)+'</div>').join('')||'<p>아직 나눈 이야기가 없습니다.</p>'
- box.scrollTop=box.scrollHeight
+let lastFrame=0,lastDraw=0,face=1,lastHud=''
+function frame(ms){
+ requestAnimationFrame(frame)
+ let elapsed=Math.min((ms-lastFrame)/1000,.05);lastFrame=ms
+ let canvas=$('stage')
+ if(!canvas||!g||!roomImage.naturalWidth)return
+ let pre=g.stage==='intro'
+ if(!pre&&g.stage!=='play')return
+ if(!pre&&!$('sheet').open&&!change){
+ let x=joy.x+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),y=joy.y+Number(!!(keys.ArrowDown||keys.KeyS))-Number(!!(keys.ArrowUp||keys.KeyW))
+ if(dest){let d=dist(dest,pos);if(d<1.4){if(dest.n!=null){let n=dest.n;dest=null;investigate(n)}else dest=null}else{x=(dest.x-pos.x)/d;y=(dest.y-pos.y)/d}}
+ if(Math.hypot(x,y)>.08){
+ let speed=elapsed*49/Math.max(1,Math.hypot(x,y));walk(pos,pos.x+x*speed,pos.y+y*speed)
+ if(Math.abs(x)>.12)face=x<0?-1:1
+ walkUntil=ms+80;dirty=true
+ if(Math.abs(pos.y-56)<=13&&(pos.x<=4.6&&x<0||pos.x>=95.4&&x>0)){
+ change=x<0?-1:1;dest=null;next=0
  }
- if(g.mail.filter(m=>m.to===g.i).at(-1)?.i===correspondent)readCount=g.received
  }
- if($('privateButton'))$('privateButton').textContent=g.received>readCount?'귓속말 ●':'귓속말'
-}
-function privateButton(){
- return g.out?'':'<button class="mini" id="privateButton" onclick="privateBox()">귓속말'+(g.received>readCount?' ●':'')+'</button>'
-}
-function changes(v,prior){
- if($('notices')&&!$('notices').closest('dialog[open]'))document.body.append($('notices'))
- if(!prior||prior.code!==v.code){readCount=0;return}
- let notices=[]
- v.p.forEach((p,j)=>{
- if(p.leaving&&!prior.p[j]?.leaving)notices.push(name(j)+' 님이 퇴장을 요청했습니다. 3분 남았습니다.')
- if(p.out&&!prior.p[j]?.out)notices.push(name(j)+' 님이 호텔을 떠났습니다.')
- })
- if(v.received>prior.received&&v.mail.some(m=>m.to===v.i))notices.push(name(v.mail.filter(m=>m.to===v.i).at(-1).i)+' 님의 귓속말이 도착했습니다.')
- if(notices.length){
- let bar=$('notices');(document.querySelector('#zoom[open]')||document.querySelector('#modal[open]')||document.body).append(bar)
- bar.textContent=notices.join(' ');bar.hidden=false;clearTimeout(noticeCount);noticeCount=setTimeout(()=>bar.hidden=true,6500)
+ hud()
  }
-}
-
-function filePages(){
- return [['검시 기록',autopsy(g)],
- ...g.reports.flatMap(a=>a.findings.map((line,i)=>[floor(a.r)+' '+rooms[a.r],proof(a.art[i],line)])),
- ['비밀 제보',tipHTML()],
- ...suspects().map(i=>[short(i),esc(g.alibis[i]||'진술 대기 중')])]
-}
-function turnLeaf(delta){
- let pages=filePages()
- leaf=(leaf+delta+pages.length)%pages.length
- let [title,body]=pages[leaf]
- $('sheet').innerHTML='<div class="status">'+btn('‹ 이전','turnLeaf(-1)','mini')+'<b>수사 수첩　'+(leaf+1)+' / '+pages.length+'</b>'+btn('다음 ›','turnLeaf(1)','mini')+'</div><div class="paper"><b>'+title+'</b><br>'+body+'</div>'
-}
-function toggleBook(){book=!book;caseKey='';caseScreen()}
-function statements(){
- pop('<h2>첫 진술 · '+Object.keys(g.alibis).length+' / 5</h2>'+suspects().map(j=>'<div class="line"><strong>'+short(j)+'</strong><br>'+esc(g.alibis[j]||'답변 대기 중')+'</div>').join(''))
-}
-function submitLine(e){
- e.preventDefault()
- let text=$('msg').value.trim()
- if(!text||busy&&queue.length)return
- send(g.cop?'ask':'chat',{j:+($('person')?.value??-1),text,count:g.questions})
- $('msg').value='';caseDraft=''
-}
-function teamwork(){
- let a=g.team
- return !a?'':'<details class="witness" open><summary>공동 임무 · '+(a.room?'공연 정산 이의서':'호텔 재산 조사서')+'</summary>'+(a.room?'도진이 공연과 전시 대금을 한 계약에 묶었다. 권리자들의 서명이 모두 필요하다.':'도진이 재산을 빼돌린 흔적이 한 장부에 모였다. 각자의 증언을 모아 공증받자.')+'<br>'+a.members.map(([j,ok])=>(ok?'✓ ':'○ ')+name(j)).join('　')+'<br>'+rooms[a.room]+'에서 사건 후 각자 서명하세요.</details>'
-}
-function accusation(){
- pop('<h2>최종 지목</h2>지금 사건을 종결하고 한 사람을 지목합니다.'+suspects().filter(j=>!g.p[j].out).map(j=>btn(short(j),'confirmAccuse('+j+')','full')).join(''))
-}
-function sceneArt(){
- return '<div class="sceneArt"><img width="1200" height="600" src="/scene.webp" alt="백도진의 구두 앞에 깨진 건배주 잔과 구겨진 연회 초대장이 놓여 있다."><button type="button" aria-label="깨진 건배주 잔 확대" onclick="detailArt(0)"></button><button type="button" aria-label="구겨진 초대장 확대" onclick="detailArt(1)"></button></div><small>그림 속 물건을 눌러 자세히 살펴보세요.</small>'
-}
-function detailArt(n){
- pop('<div class="tag center">EVIDENCE　0'+(n+1)+'</div><h2>'+(n?'구겨진 연회 초대장':'깨진 건배주 잔')+'</h2><div class="detailArt" style="background-position:'+(n?'right':'left')+' center"></div><p>'+(n?'종이는 여러 번 구겨졌지만 붉은 봉인은 또렷하게 남아 있다.':'잔의 가장자리가 깨져 있다. 유리 조각 사이에 금빛 술이 몇 방울 남아 있다.')+'</p>')
-}
-function reviewStatements(){reviewed=true;caseKey='';caseScreen()}
-let reviewed=false
-function caseScreen(){
- let cop=g.cop,said=Object.keys(g.alibis).length,me=g.p[g.i],open=g.opened,active=open&&!g.waiting&&!g.leaving&&!g.out
- let key=JSON.stringify([screen,g.brief,g.turn,g.at,open,g.questions,g.pending,said,g.reports.length,g.sent,g.intel.length,g.p.map(p=>[p.ready,p.out,p.leaving]),g.delay])
- if(key===caseKey){refreshChat();return}
- caseKey=key
- if(g.brief<2){
- let first=g.brief===0
- page('<small>월영호텔　/　'+(first?floor(g.site)+' '+rooms[g.site]:'법의관 소견서')+'</small><h2>'+(first?'자정의 비명':'부검 결과')+'</h2>'+(first?'<div class="pic" style="aspect-ratio:4;background-position:'+((g.site%3)*50)+'% '+(g.site<3?0:63)+'%"></div><p>'+scene(g)+'</p>'+sceneArt():'<div class="paper">'+autopsy(g)+'</div><p>사건 현장 · '+rooms[g.site]+'<br>모두 메인홀에 머물러 주세요.</p>')+gold(first?'부검 결과 확인':cop?'조사하기':'첫 질문 확인',"send('read',{page:"+g.brief+"})"),first?'01　SCENE':'02　AUTOPSY')
- return
- }
- if(cop&&!open&&!reviewed){
- if(!$('sceneReport'))page('<div id="sceneReport"><small>월영호텔　/　'+floor(g.site)+' '+rooms[g.site]+'</small><h2>현장 감식 결과</h2>'+sceneArt()+'<div class="paper">'+reportHTML(g.reports[0])+'</div>'+gold('진술 확인하기','reviewStatements()')+'</div>','03　EVIDENCE')
- return
- }
- let draft=$('msg')?.value??caseDraft,person=$('person')?.value??addressee,focus=document.activeElement===$('msg'),prev=$('chat'),pos=prev&&prev.scrollHeight-prev.scrollTop-prev.clientHeight>20?prev.scrollTop:null
- let header='<div class="status"><b>'+(open?'수사 '+(g.turn-4)+(g.turn>14?' · 연장':'/10'):'메인홀')+'</b>'+btn('첫 진술 '+said+'/5','statements()','mini')+btn(cop?(book?'수첩 닫기':'수첩 열기'):'내 수첩',cop?'toggleBook()':'pop(journal())','mini')+'</div>'
- let body='',controls='',more='',canAsk=open&&!g.pending.length
- let leaving=suspects().filter(j=>g.p[j].leaving)
- if(leaving.length)body+=exitPanel()
- if(cop){
- if(open&&!g.questions)body+='<div class="step">첫 추가 질문을 보내면 용의자들의 새 임무가 열립니다.</div>'
- if(book)body+='<div id="sheet"></div>'
- else if(!open)body+='<div class="paper"><b>'+rooms[g.site]+' · 현장 감식</b><br>'+reportHTML(g.reports[0])+'</div>'
- else if(active)body+='<small>방에 들어가면 단서가 수첩에 기록됩니다.</small>'+[[3,4,2],[0,1,5]].map((arr,k)=>'<div class="floorRow"><small>'+(k+1)+'층</small>'+arr.map(r=>btn((g.reports.some(x=>x.r===r)?'✓ ':'')+rooms[r],"send('visit',{r:"+r+"})",g.at===r?'current':'')).join('')+'</div>').join('')
-
- if(!open)body+=said===5?gold('현장 조사 종료 · 추가 수사 시작',"send('open')"):'<small>모두의 첫 진술을 기다리고 있습니다.</small>'
- else body+='<div class="status"><small>질문 '+g.questions+'회 · 제한 없음</small>'+(g.pending.length||leaving.length?'':btn('범인 지목','accusation()','mini current'))+(active&&g.questions?btn('메인홀 대기',"send('wait')",'mini'):'')+'</div>'
+ if(ms-lastDraw<30)return;lastDraw=ms
+ let c=canvas.getContext('2d'),r=pre?(g.cop?1:0):pos.r
+ c.imageSmoothingEnabled=false;c.drawImage(roomImage,(r%2)*512,(r>>1)*512,512,512,0,0,640,640)
+ if(pre){
+ if(g.cop){
+ sprite(c,6,408,406,0,-1,false,false,false);sprite(c,5,245,480,0,1,false,true,false)
+ c.fillStyle='#231323';c.fillRect(294,355,65,26);c.fillStyle='#bbc1d6';c.fillRect(335,351,24,30);c.fillStyle='#efe9de';c.beginPath();c.moveTo(264,388);c.lineTo(290,350);c.lineTo(345,344);c.lineTo(372,386);c.fill()
  }else{
- if(!open)body+='<div class="question">'+promptFor(g)+'<br><small>'+(g.alibis[g.i]?'✓ 진술 완료 · 경관이 현장 조사를 마칠 때까지 이동할 수 없습니다.':'첫 답변은 전체 공개입니다. 거짓 진술과 답변 거부도 가능합니다.')+'</small></div>'
- if(g.question)body+='<div class="question">내게 온 질문<br>'+esc(g.question)+'</div>'
- if(g.out)body+='<div class="paper">호텔을 무사히 떠났습니다. 남은 수사를 지켜보세요.</div>'
+ for(let i=0;i<5;i++)sprite(c,i,93+i*113,344+Math.abs(i-2)*45,0,i>2?-1:1,true,i===g.me)
+ if(step===3)sprite(c,5,315,525,0,1,false,false,false)
  }
- if(g.pending.length)body+='<small>답변 대기 · '+g.pending.map(name).join(', ')+'</small>'
- if(open&&g.waiting)body+='<small>행동 완료 · '+g.p.filter(p=>p.ready).length+'/6명 준비</small>'
- let input=g.out||cop&&!canAsk?'':'<form onsubmit="submitLine(event)">'+(cop?'<div class="send"><select aria-label="질문 대상" id="person">'+options([[-1,'모두에게'],...suspects().filter(j=>!g.p[j].out).map(j=>[j,short(j)])])+'</select><small>지정한 사람만 답변 · 공개 질문</small></div>':'')+'<div class="send"><input id="msg" autocomplete="off" maxlength="180" placeholder="'+(cop?'추가 질문 입력':!g.alibis[g.i]?'당시 무엇을 했나요?':'공개 답변 입력')+'"><button class="current">'+(cop?'질문':'전송')+'</button></div></form>'
- if(!cop&&!g.out){
- if(open&&!g.questions)body+='<small>경관의 첫 추가 질문을 기다리고 있습니다. 내 수첩에서 연회 기록을 확인하세요.</small>'
- if(open&&g.questions&&!g.leaving)body+='<div class="step">'+short(g.i)+' · '+(g.complete?'임무 완료':g.killer?'탈출 준비 '+g.seal+'/3':g.bag.length+' / 3 · '+(g.lead||'후속 임무'))+'</div>'
- if(!g.alibis[g.i]||g.question)controls+=btn('답변을 거부합니다',"send('chat',{text:'답변을 거부합니다.',count:g.questions})",'mini full')
- if(g.questions&&!g.helper)controls+='<small>실명을 들어 범인으로 의심하거나 고발하면 퇴장 전 참고인 서명에 1턴이 필요합니다.</small>'
- if(g.witness?.done)controls+=btn('목격 내용 공개',"send('chat',{text:g.witness.recall,count:g.questions})",'mini full')
- if(open&&g.questions&&!g.leaving){
- more=missionPanel()+teamwork()+(g.helper?helperBox():'')+'<div class="paper">'+personalHTML()+'</div>'
- if(active)more+=(g.delay?btn('참고인 서명 · 1턴',"send('release')",'full'):'')+(g.complete&&!g.delay&&!g.question?gold('퇴장 요청 · '+g.reason,"send('exit')"):'')+'<div id="location"></div>'+btn('메인홀에서 대기 · 1턴',"send('wait')",'full mini')
- }
- }
- let html=header+body+'<div class="status talk"><b>공개 채팅</b>'+privateButton()+btn('명부','pop(roster())','mini')+'</div><div id="chat" class="scroll" role="log"></div>'+input+controls+more
- if(!$('caseBoard'))page('<section id="caseBoard" class="board"></section>')
- $('caseBoard').innerHTML=html
- if($('msg')){$('msg').value=draft;if(focus)$('msg').focus({preventScroll:true})}
- if($('person')){$('person').value=person;if(!$('person').value)$('person').value=-1}
- if(book&&cop)turnLeaf(0)
- if($('location'))locations()
- refreshChat();if(pos!=null)$('chat').scrollTop=pos
-}
-function lobby(){page('<h2>연회 대기실</h2><div class="bigcode">'+g.code+'</div>'+btn('초대 링크 복사','copyLink()','full')+'<article id="guests"></article>'+btn(g.p[g.i].volunteer?'경관 지원 취소':'경관 지원',"send('volunteer',{on:!g.p[g.i].volunteer})",'full')+(g.i===0?gold('6명으로 시작',`send('start')`):'<p>방장이 연회를 시작할 때까지 기다리세요.</p>'),'INVITATION')}
-async function copyLink(){let link=location.origin+'/#'+g.code;try{await navigator.clipboard.writeText(link);toast('초대 링크를 복사했어요.')}catch{pop('<input readonly value="'+link+'">')}}
-function standby(){
- let text='<div class="center"><h2>오지한 경찰관</h2><p>월영도행 마지막 배가 출항했다.<br>도착 예정 시각은 자정이다.</p><article>용의자 행동 중 · '+g.turn+' / 4턴　<span id="countdown"></span><br><small id="ready"></small></article><p>사건이 발생하면 자동으로 수사가 시작됩니다. 그 전까지 호텔 안의 일은 알 수 없습니다.</p></div>'
- if(!$('standby'))page('<div id="standby">'+text+'</div>','EN ROUTE')
- else $('standby').innerHTML=text
-}
-function card(){
- return '<div class="status"><strong>'+short(g.i)+'</strong><span class="pill">'+(g.cop?'경찰':g.killer?'범인':g.helper?'비밀 조력자':'용의자')+'</span></div><h2>'+g.goal+'</h2><p>'+g.motive+'</p>'+(g.helper?'<p class="secret">오 경관은 과거 당신을 누명에서 구해 줬다. 빚을 갚고 싶다면 사건 후 물증 하나를 몰래 보내라. 자신의 목적도 잊지 말 것.</p>':'')
-}
-function crime(){return '<article class="clue">'+autopsy(g)+'<br>현장 · '+rooms[g.site]+'</article>'}
-function helperBox(){return g.sent?'<p>✓ 경찰에게 제보를 전달했습니다.</p>':'<details><summary>경찰에게 비밀 제보하기</summary>'+(g.evidence.map(([n,t])=>btn(t,"send('tip',{n:"+n+"})",'full')).join('')||'사건 현장의 잔, 암실 인화기, 주방 주문서에서 물증을 찾아보세요.')+'</details>'}
-function missionPanel(){
- let pre=screen==='before',w=g.witness
- let target=
- g.killer?!g.kill?rooms[g.site]+'의 건배주에 독 넣기':!pre&&g.erased==null?'선택 임무 · 현장, 암실, 주방 중 한 곳에서 흔적 숨기기': '알리바이를 준비하고 지목 피하기':
- g.lead?floor(rooms.indexOf(g.lead))+' '+g.lead+' · '+(g.bag.at(-1)?.desc||g.motive):'개인 목표 달성'
- if(!pre&&g.job&&(g.killer||g.bag.length===3))target='히든 · '+(g.killer?g.job[1]+' ('+g.seal+'/3)':rooms[g.job[0]]+'에서 '+g.job[1])
- if(pre&&!g.killer&&!g.lead)target='물건 확보 완료 · 사건 후 후속 임무가 열립니다.'
- if(!pre&&!g.killer&&g.seal&&!g.complete)target='개인 임무 완료 · 남은 의뢰를 확인하세요.'
- const done=!pre&&g.complete
- return '<section class="quest"><div class="status"><b>'+short(g.i)+'</b><span class="pill">'+(g.cop?'수사관':g.killer?'범인':g.helper?'비밀 조력자':'용의자')+'</span></div><h2>'+g.goal+'</h2>'+
- (w&&!w.done?'<div class="witness"><b>현장 미션 · '+rooms[g.site]+'</b><br>'+w.text+'</div>':'')+
- '<div class="step">'+(g.cop?'수사':g.killer?'목표':g.bag.length+' / 3')+'　'+target+'</div>'+
- (done?'<strong>✓ 미션 완료 · 메인홀에서 퇴장을 요청하세요.</strong>':'<small>히든 미션은 방에 혼자 있어야 성공합니다.</small>')+
- (g.killer&&!pre&&g.erased==null?'<small>선택 임무 · 암실 인화기, 주방 주문서, 현장 건배주 중 물증 하나를 없앨 수 있습니다.</small>':'')+
- (g.helper&&!pre&&!g.sent?'<small>비밀 의뢰 · 수집한 증거를 경찰에게 보내기</small>':'')+
- '<details><summary>내 사연과 임무</summary>'+g.motive+'<p>'+g.background+'</p>'+(g.helper?'<p>오 경관은 과거 당신을 누명에서 구해 줬다. 빚을 갚고 싶다면 사건 후 물증 하나를 몰래 보내라.</p>':'')+(w?.done?'<p>'+w.recall+'</p>':'')+'</details></section>'
-}
-function renderMain(){
- if(screen==='verdict'){
- $('mainPanel').innerHTML=privateButton()+card()+crime()+(g.cop?'<h3>최종 지목 · <span id="countdown"></span></h3><p>한 명만 지목할 수 있습니다. 무고한 사람을 지목하면 그 사람도 실패합니다.</p>'+suspects().filter(j=>!g.p[j].out).map(j=>btn(short(j),'confirmAccuse('+j+')','full')).join(''):'<p>경찰의 최종 지목을 기다립니다. <span id="countdown"></span></p>');return
- }
- let pre=screen==='before'
- if(pre&&g.killer&&!g.kill&&g.turn===4)place=g.site
- $('mainPanel').innerHTML='<div class="status">'+privateButton()+'<span class="pill">'+(pre?'사건 전 '+g.turn+' / 4':'수사 '+(g.turn-4)+' / 8')+'</span><span class="clock">'+turnTime(g.turn)+'</span><small id="ready"></small><small id="countdown"></small></div>'+missionPanel()+
- '<div class="incident">'+['23:30 · 월영호텔 후원회<br>“계약은 오늘 밤으로 끝입니다.” 백도진은 연회장의 손님 몇 명을 뒤로하고 혼자 있고 싶다며 사람들을 물렸다. 악단이 퇴장하자 흩어질 틈이 생겼다.','복도에서 종업원이 속삭였다. “회장님은 혼자 계시겠답니다.”','폭풍으로 마지막 배가 지연된다. 선착장에 불이 하나둘 꺼진다.','자정까지 5분. 축음기가 멎고, 복도 끝에서 문이 삐걱거린다.'][g.turn-1]+'</div>'+teamwork()+
- (g.question?'<div class="question">경찰　'+esc(g.question)+' '+btn('답하기','switchTab(0,true)','mini')+'</div>':'')+
- (g.last&&!g.cop?'<details class="recent" '+(g.last.includes('획득')||g.last.includes('분실물 회수')?'open':'')+'><summary>지난 행동 · '+esc(g.last.split(' — ')[0])+'</summary>'+personalHTML()+'</details>':'')+
- (g.helper&&!pre?helperBox():'')+
- '<div id="location"></div>'
- locations()
-}
-function pick(r){
- if(g.cop){send('visit',{r});$('location').innerHTML='<p>현장을 확인하는 중…</p>';return}
- place=r;locations()
-}
-function hallReturn(){place=-1;if(screen==='before')send('hall');locations()}
-function stay(){place=6;order(-1)}
-function locations(){
- let el=$('location')
- if(!el)return
- if(g.waiting){el.innerHTML='<article>행동을 정했습니다. 다른 참가자의 선택을 기다리는 동안 수첩과 진술을 확인하세요.</article>';return}
- let forced=g.killer&&!g.kill&&g.turn===4
- let hall=place<0||place===6
- let roomButtons=arr=>arr.map(r=>btn(rooms[r],'pick('+r+')',g.lead===rooms[r]||g.job?.[0]===r||g.team&&!g.team.signed&&g.opened&&g.team.room===r||g.witness&&!g.witness.done&&g.site===r?'current':'')).join('')
- if(hall){
- let here=g.at===6||screen==='investigate'
- el.innerHTML='<div class="status"><h3>'+(here?'1층 · 메인홀':rooms[g.at]+' · 이동할 곳')+'</h3>'+(here?'<small>'+(g.gathered?g.gathered+'명 모임':'호텔 중앙')+'</small>':btn('메인홀로 복귀','hallReturn()','mini current'))+'</div>'+
- (g.rest?'<p>메인홀에서 대기 중입니다. 턴이 자동으로 넘어갑니다.</p>'+btn('다시 행동하기','hallReturn()','full'):
- (screen==='before'&&here&&g.canRest?btn('메인홀에서 대기 · 자동 진행',"send('rest')",'full current'):'')+
- '<div class="floorRow"><small>1층</small>'+roomButtons([3,4,2])+'</div><div class="floorRow"><small>2층</small>'+roomButtons([0,1,5])+'</div>'+
- (screen==='before'?btn(here?'메인홀 지켜보기 · 1턴':'메인홀로 가서 지켜보기 · 1턴','stay()','full mini'):'')+
- '<small>'+(screen!=='before'?'물건을 선택하면 수색 1회를 씁니다.':'장소 변경은 자유입니다. 수색이나 관찰은 1턴을 씁니다.')+'</small>')
+ if(step===0&&!g.cop){c.fillStyle='rgba(104,158,254,'+(.07+.05*Math.sin(ms/330))+')';c.fillRect(0,0,640,640)}
  return
  }
- let witness=g.witness&&!g.witness.done&&place===g.site
- el.innerHTML='<div class="status"><h3>'+floor(place)+' · '+rooms[place]+'</h3>'+(forced?'':btn('메인홀로','hallReturn()','mini'))+'</div><div class="pic" style="background-position:'+((place%3)*50)+'% '+(place<3?0:62)+'%"></div>'+
- (g.job&&g.job[0]===place&&(g.killer||g.bag.length===3)?btn('히든 · '+g.job[1],"send('hide')",'full current'):'')+
- (g.team&&!g.team.signed&&g.opened&&g.team.room===place?btn('공동 서류에 서명하기',"send('sign')",'full current'):'')+
- (witness?btn('✦ '+g.witness.spot+' 살피기',"send('recall')",'full current'):'')+
- (g.killer&&!g.kill&&place===g.site?btn('건배주에 독 넣기','order('+(place*3+1)+',null,true)','dangerbtn'):'')+
- (g.killer&&screen==='investigate'&&g.erased==null?[g.site*3+1,16,11].filter(o=>Math.floor(o/3)===place).map(o=>btn(items[o][0]+' 흔적 숨기기 · 1회','order('+o+',null,false,true)','dangerbtn')).join(''):'')+
- (forced?'': [0,1,2].map(k=>{let o=place*3+k;return btn(actName(o)+'<span>수색</span>','inspect('+o+')','action')}).join('')+(screen==='before'?btn('아무것도 만지지 않고 지켜보기','order(-1)','full'):''))
+ for(let d of [-1,1]){
+ let x=d<0?52:588
+ tag(c,x,352,(d<0?'‹ ':'')+rooms[(r+d+6)%6]+(d===1?' ›':''),'#bafffb','#092a43ed',19)
+ }
+ for(let n of [r*2,r*2+1]){
+ let x=point(n).x*6.4,y=196+Math.sin(ms/360)*4,done=g.found.some(f=>f.n===n)
+ let color=done?'#a8b9d4':g.blocked.includes(n)?'#ffb799':'#85fff4'
+ c.fillStyle=color;c.shadowBlur=12;c.shadowColor=color;c.beginPath();c.arc(x,273,7,0,7);c.fill();c.shadowBlur=0
+ tag(c,x,y,(done?'✓ ':g.blocked.includes(n)?'잠김 · ':'◆ ')+points[n],color,'#070e21ee',19)
+ }
+ let list=[]
+ for(let a of g.nearby){
+ if(a.j===g.i||g.position.r!==r)continue
+ let q=characters.get(a.j)
+ if(!q||q.r!==r||dist(q,a)>58){q={...a,r,face:1};characters.set(a.j,q)}
+ let moving=dist(q,a)>.7
+ if(Math.abs(a.x-q.x)>.3)q.face=a.x<q.x?-1:1
+ q.x+=(a.x-q.x)*.15;q.y+=(a.y-q.y)*.15
+ list.push({id:g.players[a.j].id,x:q.x,y:q.y,face:q.face,walk:moving})
+ }
+ list.push({id:g.me,x:pos.x,y:pos.y,face,me:true,walk:ms<walkUntil})
+ list.sort((a,b)=>a.y-b.y)
+ for(let a of list)sprite(c,a.id,a.x*6.4,a.y*6.4,a.walk?ms/80:0,a.face,false,a.me)
+ if(change)tag(c,320,545,'이동 중…','#fff','#0c1428d9')
 }
-function inspect(o){
- let q=g.puzzle
- if(q&&q.o===o)pop('<h2>'+q.prompt+'</h2><details><summary>소지품을 확인한다</summary>'+g.bag[1].desc+'</details>'+q.options.map((t,j)=>btn(t,'order('+o+','+j+')','full')).join(''))
- else order(o)
+requestAnimationFrame(frame)
+function playUI(){
+ lastHud=''
+ page('<section class="screen"><div class="row spread hud"><div><div id="clock" class="mono"></div><h2 id="room"></h2></div><div class="row">'+mini(who(g.i),'roster()')+mini('메뉴','menu()')+'</div></div><div class="map"><canvas width="640" height="640" id="stage" aria-label="저택 내부. 방향키로 걷고 E로 조사합니다."></canvas></div><div id="task" class="row task"></div><div class="controls"><div class="joystick" id="stick" aria-label="이동 조이스틱">'+[0,90,180,270].map(a=>'<span style="transform:rotate('+a+'deg)">▲</span>').join('')+'<i id="nub"></i></div><div class="commands"><button id="action" class="primary" onclick="act()">조사하기</button><div class="row">'+button('휴대폰','phoneUI()')+button('수첩','bookUI()')+'</div></div></div><div class="nav">'+button('동선','guide()')+'<button id="chatBtn" onclick="talk(false)">대화</button><button id="dmBtn" onclick="talk(true)">귓속말</button>'+button(g.cop?'최종 지목':'유산 청구','filing()')+'</div><div id="ping" class="notice" hidden></div></section>')
+ let stick=$('stick'),held=null
+ function pointJoy(e){
+ if(held!==e.pointerId)return
+ let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,m=Math.max(b.width*.27,Math.hypot(x,y))
+ joy={x:x/m,y:y/m};$('nub').style.transform='translate('+joy.x*b.width*.26+'px,'+joy.y*b.height*.26+'px)'
+ }
+ stick.onpointerdown=e=>{dest=null;held=e.pointerId;stick.setPointerCapture(held);pointJoy(e)}
+ stick.onpointermove=pointJoy;stick.onlostpointercapture=stick.onpointercancel=()=>{held=null;stop()}
+ $('stage').onpointerdown=e=>{
+ if(change)return
+ let b=e.target.getBoundingClientRect(),x=(e.clientX-b.left)*100/b.width,y=(e.clientY-b.top)*100/b.height
+ if(y<39){let n=pos.r*2+Number(x>=50);dest={...point(n),n}}
+ else if((x<17||x>83)&&Math.abs(y-55)<12)dest={x:x<17?0:100,y:56}
+ else dest={x:clamp(x,5,95),y:clamp(y,42,92)}
+ }
+ $('ping').onclick=()=>talk(false)
 }
-function order(o,choice,kill=false,erase=false){modal.close();if(!$('location')||g.waiting)return;$('location').innerHTML='<p>행동을 기록하는 중…</p>';send('order',{o,choice,kill,erase,r:place})}
-function switchTab(n,jump=false){sideOpen=n>=0;if(sideOpen)tab=n;side();if(matchMedia('(max-width:850px)').matches)scrollTo(0,0);else if(jump)$('side').scrollIntoView({block:'nearest'})}
-function side(){
- if(!$('side'))return
- let pre=screen==='before',names=pre?['내 수첩','명부']:['진술','수첩','명부']
- if(pre&&tab===2)tab=0
- let t=pre?tab+1:tab
- $('game').classList.toggle('showSide',sideOpen)
- $('dock').innerHTML=btn(screen==='verdict'?'판결':'행동','switchTab(-1)',sideOpen?'':'current')+names.map((n,i)=>btn(n,'switchTab('+i+')',sideOpen&&tab===i?'current':'')).join('')
-
- $('side').innerHTML='<div class="bar">'+names.map((n,i)=>btn(n,'switchTab('+i+')',tab===i?'current':'')).join('')+'</div>'+(t===2?roster():t===1?journal():dialogue())
- refreshChat()
+window.onkeydown=e=>{
+ if(g?.stage!=='play'||$('sheet').open||e.metaKey||e.ctrlKey||e.altKey)return
+ if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','KeyA','KeyS','KeyD','KeyW'].includes(e.code)){e.preventDefault();keys[e.code]=true;dest=null}
+ if(e.code==='KeyE'&&!e.repeat)act()
 }
-function roster(){
- return '<h3>호텔 명부</h3><small>인상착의는 당사자나 목격자에게 물어보세요.</small>'+g.p.map((p,j)=>'<div class="line"><strong>'+(p.out?'퇴장 · ':'')+short(j)+'</strong>　'+(p.bot?'봇':esc(p.name))+(j===g.i?' · 나':'')+(j===g.i&&!g.cop?'<br><small>내 차림 · '+g.look.join(' · ')+'</small>':'')+'</div>').join('')
+window.onkeyup=e=>delete keys[e.code];window.onblur=stop
+function localPoint(){return [pos.r*2,pos.r*2+1].find(n=>near(pos,n))}
+function has(n){return g.found.some(f=>f.n===n)}
+function aim(){
+ let path=g.cop?[2,8,11,10,3,4,0,1,5,6,9,7]:[cast[g.me][5],4,0,10,3,11,8,2,1,5,6,7]
+ return path.find(n=>!has(n))
 }
-function journal(){
- return (g.stage==='before'?'':crime())+(g.cop?'':'<h3>연회에서 있었던 일</h3><p>'+g.background+'</p><small>내 차림 · '+g.look.join(' · ')+'</small>')+(g.witness?.done?'<h3>떠오른 기억</h3>'+proof(2,g.witness.recall):'')+(g.cop?'<h3>비밀 제보</h3><p>'+ (tipHTML())+'</p>':'')+(g.evidence?.length?'<h3>확보한 물증</h3>'+g.evidence.map((e,i)=>proof(g.art[i],e[1])).join(''):'')+
- (!g.killer&&!g.cop?'<h3>소지품 · '+g.bag.length+' / 3</h3>'+g.bag.map((c,i)=>proof(g.p[g.i].id*3+i,c.item+' — '+c.desc,true)).join(''):'')+'<h3>개인 기록</h3><div class="scroll">'+(g.notes.map(([t,m])=>'<div class="line"><strong>'+t+'</strong>　'+esc(m)+'</div>').join('')||'방 안에서 직접 본 행동과 수색 결과가 여기에 기록됩니다.')+'</div>'
+function hud(){
+ if(!$('task')||!pos)return
+ let n=localPoint(),a=aim(),m=g.chat.at(-1),sig=[pos.r,n,g.found.length,g.blocked.join(),g.question,m?.num,g.mail.at(-1)?.num,g.filed,read,change].join('-')
+ if(sig===lastHud)return;lastHud=sig
+ $('clock').textContent=timeLeft();$('room').textContent=rooms[pos.r]+'　·　'+g.found.length+'/12'
+ let diff=a==null?0:((a>>1)-pos.r+6)%6
+ $('task').innerHTML='<div><b>'+(a==null?'기록 복원 완료':(g.cop?'수사':'기억 복구')+'　'+(diff?diff<=3?'오른쪽 '+diff+'칸 →':'← 왼쪽 '+(6-diff)+'칸':'현재 방'))+'</b>'+(a==null?'수첩을 확인하고 결론을 내리세요.':rooms[a>>1]+'의 '+points[a]+' 조사')+'</div>'+mini('임무','missions()')
+ $('action').textContent=change?'이동 중…':n==null?'가까운 지점으로 이동':points[n]+(has(n)?' 보기':g.blocked.includes(n)?' 복구':' 조사')
+ $('chatBtn').textContent='대화'+(m?.num>read?' ●':'')
+ $('dmBtn').textContent='귓속말'+(g.mail.at(-1)?.num>dmRead?' ●':'')
+ $('ping').hidden=!m;$('ping').textContent=g.question?'경위의 질문　'+g.question:(m?(m.j<0?'시스템':pname(m.j))+'　'+m.text.slice(0,72):'')
 }
-function dialogue(){return '<h3>메인홀 진술 기록</h3><div id="chat" class="scroll"></div>'}
-function refreshChat(){
- let el=$('chat');if(!el)return
- let messages=JSON.stringify(g.chat)
- if(el.dataset.data===messages)return
- let stick=!el.dataset.data||el.scrollHeight-el.clientHeight-el.scrollTop<32;el.dataset.data=messages;el.innerHTML=g.chat.map(m=>'<div class="speaker"><b>'+m.time+'　'+(m.i===-1?'사건 기록':name(m.i))+'</b><br>'+esc(m.text)+'</div>').join('');if(stick)el.scrollTop=el.scrollHeight
+function menu(){box('게임 메뉴',button('플레이 가이드','help()','full')+button('첫 화면으로 · 진행 유지','home()','full')+button('이 방에서 나가기','leave()','full danger')+'<p class="sub">진행 중인 게임에서 나가면 같은 탭에서 재접속할 수 없어요.</p>')}
+function roster(){box('참가자',g.players.map((p,j)=>'<div class="entry">'+who(j)+'　'+cast[p.id][1]+'<br><small>'+(p.bot?'봇':esc(p.name))+(j===g.i?' · 나':'')+(p.submitted?' · 청구 완료':'')+'</small></div>').join(''))}
+function guide(){box('저택 동선','<p>여섯 방이 원형으로 연결돼 있어요. 좌우 문으로 걸어가거나 문 이름을 누르세요.</p>'+rooms.map((r,i)=>'<div class="entry"><b>'+(i===pos.r?'나　':'')+r+'</b><br>'+[2*i,2*i+1].map(n=>(has(n)?'✓ ':'◇ ')+points[n]).join('　')+'</div>').join('')+'<small>보안실 오른쪽 문은 다시 공개실로 이어집니다.</small>')}
+function missions(){
+ let mine=cast[g.me][5],pairs=g.partner
+ box('내 임무','<b>'+who(g.i)+' · '+cast[g.me][1]+'</b><p>'+cast[g.me][3]+'</p><div class="paper">'+(g.cop?'현장 기록을 복구하고 범인을 지목하세요.':points[mine]+'에서 사라진 내 개인 메모를 찾으세요. '+(has(mine)?'✓ 복구 완료':''))+'</div>'+
+ (pairs?'<div class="paper">비밀 협력 · '+pname(pairs.j)+'<br>두 사람이 각각 의료실 약품 보관함을 복구하면 예비 상속 심사에서 가점을 얻습니다. '+pairs.count+' / 2</div>':'')+
+ '<h3>조사 체크리스트</h3>'+[2,8,11,10,0,4].map(n=>'<div class="entry">'+(has(n)?'✓ ':'○ ')+rooms[n>>1]+' · '+points[n]+'</div>').join('')+primary('동선 보기','guide()'))
 }
-function confirmAccuse(j){modal.close();pop('<h2>'+name(j)+' 지목</h2>한 번 결정하면 돌이킬 수 없습니다.'+btn('범인으로 확정',`modal.close();send('accuse',{j:${j}})`,'full'))}
-function result(){
- page('<h2>'+(g.p[g.i].won?'당신의 목표를 이뤘습니다':'당신의 목표가 좌절됐습니다')+'</h2><article class="clue">진범은 <b>'+short(g.k)+'</b>.<br>'+turnTime(g.kill)+'에 '+rooms[g.site]+'의 잔에 독을 넣었다.<br>'+(g.accused==null?'범인이 호텔을 떠나 수사에 실패했다.':'경찰이 지목한 인물은 '+name(g.accused)+'.')+'<br>'+g.explanation+'</article>'+g.p.map((p,j)=>'<div class="line"><strong>'+name(j)+' · '+(j===g.k?'범인':j===g.h?'비밀 조력자':roles[p.id][1])+' · '+(p.won?'성공':'실패')+'</strong>　'+(p.bot?'봇':esc(p.name))+'<br>'+p.ending+'</div>').join('')+gold('첫 화면으로','home()'),'EPILOGUE')
+function act(){
+ if(change)return
+ let n=localPoint()
+ if(n!=null)investigate(n)
+ else {let k=pos.r*2+Number(pos.x>=50);if(has(k)&&!has(k^1))k^=1;dest={...point(k),n:k}}
 }
-try{session=JSON.parse(sessionStorage.wol)}catch{}
-if(invite&&invite!==session?.code)setup(false);else {home();if(session)resume()}
+function scan(n,answer){
+ if(dirty){send('move',{...pos});dirty=false}
+ send('scan',{n,answer})
+}
+function investigate(n){
+ if(!near(pos,n))return
+ if(has(n))return showProof(n)
+ if(g.cop&&!g.blocked.includes(n)){scan(n);return}
+ if(pos.r!==g.position.r)return
+ const ch=g.challenges[n%2];puzzle={n,...ch,answer:'',angle:0}
+ let t='<div class="mono">'+rooms[pos.r]+' / '+(g.blocked.includes(n)?'잠긴 사본':'데이터 복구')+'</div>'
+ if(ch.type===0)t+='<p>기록에 남은 숫자를 순서대로 누르세요.</p><div class="ring">'+ch.seq.join(' ')+'</div><div class="puzzle">'+[1,2,3,4,5,6,7,8,9].map(a=>button(a,'digit('+a+',this)')).join('')+'</div>'
+ if(ch.type===1)t+='<p>주파수를 <b>'+ch.hz+' MHz</b>에 맞추세요.</p><input type="range" id="hz" min="72" max="112" step="1" value="72" oninput="$(\'dialValue\').textContent=this.value+\' MHz\'"><h2 id="dialValue" class="center">72 MHz</h2>'+primary('신호 복원',"scan(puzzle.n,$('hz').value)")
+ if(ch.type===2)t+='<p>안테나 화살표를 작은 삼각형이 있는 쪽으로 돌리세요.</p><div class="row spread">'+button('↶','rotate(-1)')+'<div class="dial"><i style="transform:rotate('+ch.target*45+'deg)">▼</i><span id="needle">↑</span></div>'+button('↷','rotate(1)')+'</div>'+primary('신호 연결','scan(puzzle.n,String(puzzle.angle||8))')
+ box(points[n],t,'scan')
+}
+function digit(a,b){if(puzzle.seq[puzzle.answer.length]!==a){puzzle.answer='';document.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));toast('처음부터 다시 눌러 보세요.');return}puzzle.answer+=a;b.classList.add('lit');if(puzzle.answer.length===3)scan(puzzle.n,puzzle.answer)}
+function rotate(d){puzzle.angle=(puzzle.angle+d+8)%8;$('needle').style.transform='rotate('+45*puzzle.angle+'deg)'}
+function phoneUI(){
+ box(g.cop?'업무용 단말기':'내 휴대폰','<div class="phone"><div class="row spread"><b>'+pname(g.i)+'</b><span class="mono">'+g.badge+'</span></div>'+g.phone.map(x=>'<div class="entry">'+x+'</div>').join('')+'</div><p class="sub">잠긴 시간대의 기록은 저택을 조사할수록 복구됩니다.</p>'+primary('임무 확인','missions()'))
+}
+function proof(f){return '<div class="proof"><button class="art" style="background-position:'+((f.n%4)*100/3)+'% '+Math.floor(f.n/4)*50+'%" onclick="showProof('+f.n+')"></button><div><b>'+times[f.n]+'　'+points[f.n]+'</b><p>'+f.text+'</p></div></div>'}
+function showProof(n){
+ let f=g.found.find(a=>a.n===n);if(!f)return
+ box(points[n],'<div class="heroArt">'+art(n)+'</div><div class="mono">'+times[n]+'　/　'+rooms[n>>1]+'</div><p>'+f.text+'</p>'+(g.phone.some(t=>t.startsWith(times[n]))?'<small>휴대폰 기록을 함께 확인하세요.</small>':'')+
+ (f.shared?'<div class="notice">공개 채팅에 공유했습니다.</div>':button('전체에 공개',"send('publish',{n:"+n+"})",'full'))+
+ (!g.cop&&!g.hidden&&!f.public&&!g.blocked.includes(n)?button('원본 숨기기 · 1회',"send('hide',{n:"+n+"})",'full danger')+'<small>이미 열람한 사본은 남습니다. 다른 사람은 현장에서 복구할 수 있습니다.</small>':'')+button('수첩으로','bookUI()','full')+primary('계속 탐색','closeBox()'),'proof')
+}
+function bookUI(){
+ box('수사 수첩 · '+g.found.length+'/12',button('진술과 함께 보기','talk(false)','full')+([...g.found].sort((a,b)=>times[a.n].localeCompare(times[b.n])).map(proof).join('')||'<p>방의 빛나는 조사 지점에서 기록을 찾으세요.</p>')+button('내 기록 확인','phoneUI()','full'))
+}
+let dmRead=0
+function talk(dm){
+ if(dm&&g.mail.at(-1)?.num>dmRead&&g.mail.at(-1).from!==g.i)peer=g.mail.at(-1).from
+ if(dm&&(peer<0||peer===g.i))peer=g.i===0?1:0
+ box(dm?'귓속말':'공개 대화',(dm?'<select id="target" onchange="peer=+this.value;refreshMessages()">'+opts(g.players.map((_,j)=>j).filter(j=>j!==g.i))+'</select><small>선택한 사람만 볼 수 있습니다.</small>':'<div id="compare"></div>')+
+ '<div class="chat" id="messages"></div>'+(g.cop&&!dm?'<select id="target" aria-label="질문 대상">'+opts(guestList(),true)+'</select>':'')+
+ '<form class="send" onsubmit="speak(event)"><input id="text" placeholder="'+(dm?'귓속말':g.cop?'자유 질문':'답변 또는 거짓 진술')+'" maxlength="180" autocomplete="off"><button class="primary">전송</button></form>'+
+ (!dm&&!g.cop?button('답변 거부',"send('chat',{text:'답변을 거부합니다.'})",'full mini'):'')+button(dm?'공개 대화':'귓속말','talk('+(!dm)+')','full mini'),dm?'dm':'chat')
+ if(dm)$('target').value=peer;else compare(0)
+ refreshMessages()
+}
+function compare(d){if(!$('compare')||!g.found.length)return;leaf=(leaf+d+g.found.length)%g.found.length;$('compare').innerHTML='<div class="row spread">'+mini('‹ 이전','compare(-1)')+'수첩 '+(leaf+1)+' / '+g.found.length+mini('다음 ›','compare(1)')+'</div><div class="miniBook">'+proof(g.found[leaf])+'</div>'}
+function refreshMessages(){
+ let dm=tab==='dm',el=$('messages');if(!el)return
+ let rows=dm?g.mail.filter(x=>[x.from,x.to].includes(peer)):g.chat
+ let sig=(dm?peer:'')+'-'+rows.at(-1)?.num
+ if(el.dataset.last===sig)return
+ if(dm)dmRead=rows.at(-1)?.num||0;else read=rows.at(-1)?.num||0
+ el.dataset.last=sig;el.innerHTML=rows.map(m=>{let j=dm?m.from:m.j;return '<div><b>'+(j<0?'저택 안내':who(j))+'</b><br>'+esc(m.text)+'</div>'}).join('')||'<p class="sub">아직 대화가 없습니다.</p>';el.scrollTop=el.scrollHeight;lastHud=''
+}
+function speak(e){e.preventDefault();let text=$('text').value.trim();if(!text)return;send(tab==='dm'?'dm':'chat',{text,j:+($('target')?.value??-1)});$('text').value=''}
+function filing(){
+ let cops=g.cop,can=g.found.length>=3
+ box(cops?'최종 지목':'유산 청구','<p>'+(!can?'자료 3개 이상을 복구해야 합니다. 현재 '+g.found.length+'개를 찾았습니다.':cops?'지목 즉시 사건이 끝납니다. 지목된 사람은 상속 자격을 잃습니다.':'두 질문 모두 본인을 고를 수 있습니다. 답은 비공개이며 마감까지 수정할 수 있습니다.')+'</p>'+
+ (can?'<label>'+(cops?'누가 회장을 살해했습니까?':'내가 추리한 범인')+'<select id="kill"><option value="">선택하세요</option>'+opts(guestList())+'</select></label>'+
+ (cops?'':'<p><label>유언장에 지정된 상속인<select id="heir"><option value="">선택하세요</option>'+opts(guestList())+'</select></label></p><small>첫 청구서를 내면 모두에게 3분의 마감 시간이 주어집니다. 상속인은 본인을 정확히 지목해야 우선권을 얻습니다.</small>')+primary(cops?'지목 검토':g.filed?'청구서 수정':'청구서 봉인','submitFile()'):'')+
+ (g.filed&&g.players[g.c].bot&&g.allFiled?button('봇 수사관의 결론 바로 보기',"send('resolve')",'full'):'')+button('수첩 확인','bookUI()','full'),'file')
+ if(g.filed&&can){$('kill').value=g.filed.killer;$('heir').value=g.filed.heir}
+}
+function submitFile(){
+ if(!$('kill').value||(!g.cop&&!$('heir').value))return toast('모든 항목을 선택하세요.')
+ let j=+$('kill').value
+ if(g.cop)box('지목을 확정할까요?',who(j)+' 님을 지목하면 되돌릴 수 없습니다. 아직 청구하지 않은 참가자는 상속 자격을 잃습니다.'+primary('최종 지목',"send('accuse',{j:"+j+"})")+button('다시 선택','filing()','full'))
+ else send('file',{killer:j,heir:+$('heir').value})
+}
+function ending(){
+ let good=g.cop?g.accused===g.killer:g.winner===g.i
+ panel('CASE CLOSED　/　22:00','<h2>'+(g.cop?good?'진범을 밝혔습니다':'검거에 실패했습니다':good?'유산을 상속받았습니다':'유산을 받지 못했습니다')+'</h2><div class="heroArt">'+art(1)+'</div><div class="paper">진범　'+who(g.killer)+'<br>수사관의 지목　'+(g.accused==null?'시간 초과':who(g.accused))+'<br>지정 상속인　'+who(g.heir)+'<br>최종 상속　'+(g.winner==null?'재단 귀속':who(g.winner))+'</div><h3>지워진 30분</h3><p>유태건은 죽음을 꾸미고 손님들을 시험했다. 지분을 포기하고 원본 기억까지 지킨 사람은 '+pname(g.heir)+' 한 명이었다.</p><p>'+pname(g.killer)+' 님은 온실을 지나 살아 있는 회장을 발견했다. 두 사람은 기억 매각을 두고 다퉜다. 21시 53분, 흑요석 상패를 휘두른 손의 밴드는 '+g.identities[g.killer]+'. 상패와 충격 센서, 출입 기록에 모두 남은 유일한 번호였다.</p><p>경보가 울리자 다섯 사람은 다시 공개실에 모였다. 회장이 예약한 펄스가 22시 정각, 살인을 저지른 사람의 기억까지 지웠다.</p>'+(g.filed?'<div class="paper">내 추리<br>범인　'+who(g.filed.killer)+' '+(g.filed.killer===g.killer?'✓':'×')+'<br>상속인　'+who(g.filed.heir)+' '+(g.filed.heir===g.heir?'✓':'×')+'</div>':'')+guestList().map(j=>'<div class="entry">'+who(j)+'　'+g.identities[j]+'<br><small>'+cast[g.players[j].id][4]+'</small></div>').join('')+primary('새 게임','home()'))
+}
+try{session=JSON.parse(sessionStorage.pulse||'null')}catch{}
+if(invite&&session?.code!==invite)setup(false);else{home();if(session)resume()}
 </script></html>
