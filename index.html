@@ -11,7 +11,8 @@ body{margin:0}button{touch-action:manipulation}a{color:var(--g)}.hero .novel{mar
 #caseBoard{width:min(96%,610px);margin:auto;overflow-wrap:anywhere}#caseBoard .talk{border-top:var(--b);padding-top:8px;margin:8px 0 0}#caseBoard button{min-height:42px}#caseBoard .mini{padding:7px 10px;font-size:14px}#caseBoard .send{align-items:center}#caseBoard .send select{width:47%;font-size:16px}#caseBoard .send small{flex:1}#caseBoard #msg{flex:1;margin:0;font-size:16px}#chat{height:clamp(135px,29dvh,320px);overflow-wrap:anywhere;overscroll-behavior:contain}#sheet .paper{margin:6px 0;max-height:22dvh;overflow:auto;min-height:96px}#caseBoard .status{margin:0 0 6px}#caseBoard form button{padding:10px 14px}dialog{overflow-wrap:anywhere}
 @media(max-width:650px){#caseBoard{padding:12px}#app:has(#caseBoard) header{padding:6px 14px}#caseBoard .speaker{line-height:1.5}#caseBoard .floorRow{margin:4px 0}#caseBoard .mini{padding:7px}#caseBoard .quest{margin-top:14px}}
 .sceneArt{position:relative;overflow:hidden;border-radius:9px;border:var(--b);margin:12px 0 3px}.sceneArt img{display:block;width:100%;height:auto}.sceneArt button{position:absolute;inset:0 50% 0 0;width:50%;height:100%;padding:0;margin:0;border:0;box-shadow:none;background:transparent}.sceneArt button+button{inset:0 0 0 50%}.sceneArt button:focus-visible,.sceneArt button:hover{outline:2px solid #f9d799;outline-offset:-3px;background:#f9d7990c}.detailArt{width:100%;aspect-ratio:1;background:url(/scene.webp) no-repeat;background-size:200% auto;border-radius:9px}.sceneArt+small{display:block;text-align:center;margin-bottom:12px}.pic{background-size:100% 100%,300% auto}
-</style><div id="app"></div><dialog id="modal"></dialog><div id="toast"></div>
+.proof{display:flex;align-items:flex-start;gap:12px;padding:10px 0;line-height:1.65;text-align:left;word-break:keep-all;overflow-wrap:anywhere}.proof+.proof{border-top:1px solid #96714366}.proof button{flex:0 0 32%;max-width:146px;min-width:0;padding:0!important;margin:0;border:0;overflow:hidden}.tile{display:block;width:100%;aspect-ratio:1;border-radius:6px;box-shadow:inset 0 0 0 2px #21160e}.proof button:hover{outline:2px solid #ba925e}.proof>span{flex:1;min-width:0}#sheet .paper:has(.proof){max-height:29dvh}#sheet .proof{font-size:15px}#zoom{width:min(440px,93vw)}#zoom .tile{max-width:48dvh;margin:auto}#peer{width:100%;margin:10px 0}#letters{height:28dvh;overflow-wrap:anywhere}#notices{position:fixed;inset:10px 5% auto;margin:auto;max-width:490px;background:#ffedca;color:#392519;padding:14px;border-radius:10px;box-shadow:0 4px 20px #0009;z-index:90;pointer-events:none}#notices[hidden]{display:none}[data-leave]{font:700 21px monospace}#caseBoard .status.talk{gap:5px}#caseBoard .status.talk b{font-size:15px}#caseBoard .status.talk button{padding-inline:7px}
+</style><div id="notices" role="alert" hidden></div><dialog id="zoom"></dialog><div id="app"></div><dialog id="modal"></dialog><div id="toast"></div>
 <script>
 /*core*/
 const $=id=>document.getElementById(id),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -19,7 +20,7 @@ const btn=(t,a,c='')=>'<button class="'+c+'" onclick="'+a+'">'+t+'</button>',gol
 let g=null,session=null,screen='',busy=false,queue=[],pending=[],held=-1,nextMove=0,notice,seq=0,invite=location.hash.slice(1).toUpperCase(),live=false,meeting=false
 const colors=['#e07b65','#78b1c8','#c096d6','#7db992','#dfb563','#ea92af','#93a0ec']
 function toast(t){$('toast').textContent=t;clearTimeout(notice);notice=setTimeout(()=>$('toast').textContent='',3300)}
-function pop(t){held=-1;modal.innerHTML=t+gold('닫기','modal.close()');modal.showModal()}
+function pop(t){if($('notices'))document.body.append($('notices'));held=-1;modal.innerHTML=t+gold('닫기','modal.close()');modal.showModal()}
 function page(body,tag=''){
  $('app').innerHTML='<header><b>☾　야간 추리극장</b>'+btn('게임 방법','rules()','small')+'</header><main>'+(tag?'<section class="panel"><div class="tag center">'+tag+'</div>'+body+'</section>':body)+'</main><footer><span>WOLYEONG HOTEL</span>'+(live?btn('나가기','exitGame()','small'):tag?btn('첫 화면','home()','small'):'✧　1936')+'</footer>';scrollTo(0,0)
 }
@@ -28,7 +29,7 @@ const name=i=>titleFor(g.p[i]),short=i=>name(i)+' · '+roles[g.p[i].id][1]
 const suspects=()=>g.p.map((p,i)=>i).filter(i=>i!==g.officer)
 const options=(arr)=>arr.map(([id,t])=>'<option value="'+id+'">'+t+'</option>').join('')
 let sideOpen=false,place=-1,tab=0,lastTurn='',lastChat='',noticeCount=0
-function rules(){pop('<h2>여섯 명의 손님</h2><p>경찰 1명과 용의자 5명이 무작위로 정해집니다. 용의자 중 한 명은 범인이고, 다른 한 명은 비밀 조력자입니다.</p><h3>사건 전 · 4턴</h3><p>용의자만 움직입니다. 장소를 고른 뒤 물건을 하나 조사하거나 주변을 관찰하세요. 모든 선택은 동시에 처리됩니다. 같은 방에 있으면 서로의 행동을 목격하지만 찾은 내용은 알 수 없습니다. 잘못 고르면 한 턴을 씁니다.</p><h3>현장 보존 · 메인홀</h3><p>현장과 부검 결과를 읽고 첫 질문에 공개 답변하세요. 거짓말과 답변 거부가 가능합니다. 모두가 답하면 경관이 봉쇄를 풉니다.</p><h3>추가 수사 · 최대 10턴</h3><p>시간제한 없이 각자 행동 하나를 고릅니다. 경관은 먼저 질문하고 방을 고르세요. 모두 또는 한 명에게 총 3번까지 질문할 수 있습니다. 답변이 끝나야 다음 턴으로 넘어갑니다. 봇은 질문의 핵심어와 행적, 개인 목표에 따라 답합니다.</p><p>개인 물건과 히든 임무는 혼자일 때만 성공합니다. 공동 의뢰를 받은 사람은 각자 서명하세요. 임무를 마치면 퇴장을 요청할 수 있습니다. 다음 턴에 경관이 지목하지 않고 행동을 끝내면 퇴장합니다. 범인이 떠나면 즉시 경관이 패배합니다.</p><h3>개인별 결말</h3><p>경찰이 단 한 명을 지목합니다. 범인은 사건 후 물증 하나를 숨길 수 있지만 이미 확보된 기록은 남습니다. 경찰은 검거, 범인은 살해 후 도주, 나머지는 배정된 임무 완수와 지목 회피가 성공 조건입니다. 조력자는 경찰에게 증거를 한 번 비밀리에 전달할 수 있습니다.</p><small>혼자 할 때는 시간제한이 없어요. 친구와 할 때는 사건 전 한 턴에 50초입니다. 시간이 끝나면 관찰로 처리되고 범인은 마지막 기회에 자동으로 범행합니다.</small>')}
+function rules(){pop('<h2>여섯 명의 손님</h2><p>경찰 1명과 용의자 5명이 무작위로 정해집니다. 용의자 중 한 명은 범인이고, 다른 한 명은 비밀 조력자입니다.</p><h3>사건 전 · 4턴</h3><p>용의자만 움직입니다. 장소를 고른 뒤 물건을 하나 조사하거나 주변을 관찰하세요. 모든 선택은 동시에 처리됩니다. 같은 방에 있으면 서로의 행동을 목격하지만 찾은 내용은 알 수 없습니다. 잘못 고르면 한 턴을 씁니다.</p><h3>현장 보존 · 메인홀</h3><p>현장과 부검 결과를 읽고 첫 질문에 공개 답변하세요. 거짓말과 답변 거부가 가능합니다. 모두가 답하면 경관이 봉쇄를 풉니다.</p><h3>추가 수사 · 기본 10턴</h3><p>시간제한 없이 각자 행동 하나를 고릅니다. 경관의 첫 추가 질문부터 새 임무가 열립니다. 모두 또는 한 명에게 횟수 제한 없이 질문하세요. 귓속말은 두 사람만 볼 수 있습니다. 답변이 끝나야 다음 턴으로 넘어갑니다. 봇은 질문의 핵심어와 행적, 개인 목표에 따라 답합니다.</p><p>개인 물건과 히든 임무는 혼자일 때만 성공합니다. 공동 의뢰를 받은 사람은 각자 서명하세요. 임무를 마치면 퇴장을 요청할 수 있습니다. 요청하면 실시간으로 3분이 주어집니다. 경관이 지목하지 않으면 호텔을 떠납니다. 범인이 떠나면 즉시 경관이 패배합니다.</p><h3>개인별 결말</h3><p>경찰이 단 한 명을 지목합니다. 범인은 사건 후 물증 하나를 숨길 수 있지만 이미 확보된 기록은 남습니다. 경찰은 검거, 범인은 살해 후 도주, 나머지는 배정된 임무 완수와 지목 회피가 성공 조건입니다. 조력자는 경찰에게 증거를 한 번 비밀리에 전달할 수 있습니다.</p><small>퇴장 유예 3분은 혼자 할 때도 적용됩니다. 친구와 할 때는 사건 전 한 턴에 50초입니다. 시간이 끝나면 관찰로 처리되고 범인은 마지막 기회에 자동으로 범행합니다.</small>')}
 function home(){
  live=false;screen='';invite='';history.replaceState(null,'',location.pathname)
  page('<section class="hero"><div class="tag">MURDER MYSTERY</div><h1>월영호텔의 <span>밤</span></h1><div class="eng">A NIGHT AT WOLYEONG</div><p class="novel">다섯 사람은 저마다 다른 비밀을 안고 섬에 왔다.<br>자정이 지나면, 경찰이 도착한다.</p><div class="meta"><span>등장인물 6명</span><span>역할 무작위</span><span>선택형 추리극</span></div>'+gold('친구와 플레이','setup(false)')+btn('혼자 플레이','setup(true)','full')+(session?btn('진행 중인 방으로 복귀','resume()','small'):'')+'</section>')
@@ -60,16 +61,19 @@ async function sync(){
  try{let v=await post({...session,...b});if(live&&session===ref){
  update(v)
  if(v.stage==='investigate'&&b.op==='visit'&&v.report?.turn===b.turn){
- modal.close();pop('<div class="tag center">FIELD NOTE</div><h2>'+rooms[v.report.r]+' 조사 결과</h2><div class="report">'+v.report.findings.join('<hr>')+'</div><p>개인 수첩에 기록했습니다.</p>')
+ modal.close();pop('<div class="tag center">FIELD NOTE</div><h2>'+rooms[v.report.r]+' 조사 결과</h2><div class="report">'+reportHTML(v.report)+'</div><p>개인 수첩에 기록했습니다.</p>')
  }else if($('location')&&b.op==='visit')locations()
  }}
  catch(e){toast(e.message);if($('location'))locations()}
  finally{busy=false;due=Date.now()+1150;if(queue.length)sync()}
 }
-setInterval(()=>{if(live&&!g.solo&&Date.now()>due)sync();if($('countdown')&&g?.deadline)$('countdown').textContent=Math.max(0,Math.ceil((g.deadline-Date.now()-skew)/1000))+'초'},200)
+setInterval(()=>{exitClocks();if(live&&g&&(!g.solo||g.p.some(p=>p.leaving))&&Date.now()>due)sync();if($('countdown')&&g?.deadline)$('countdown').textContent=Math.max(0,Math.ceil((g.deadline-Date.now()-skew)/1000))+'초'},200)
 function update(v){
  let prior=g,old=screen
  g=v;skew=v.now-Date.now()
+ changes(v,prior);if(v.mail)refreshMail()
+ if(v.stage==='end'&&$('notices'))document.body.append($('notices'))
+ if(v.stage==='end'&&$('zoom').open)$('zoom').close()
  if(v.stage==='lobby'){
  if(old!=='lobby'||prior.i!==v.i||prior.p[v.i]?.volunteer!==v.p[v.i].volunteer)lobby()
  screen='lobby'
@@ -79,7 +83,7 @@ function update(v){
  if(old!==v.stage){reviewed=false;modal.close();caseKey='';book=false;leaf=0;place=-1;caseDraft='';addressee=-1;scrollTo(0,0)}
  if(prior?.turn!==v.turn||!v.opened||prior?.waiting!==v.waiting)place=-1
  if(prior?.turn!==v.turn&&!v.cop)scrollTo(0,0)
- screen=v.stage;lastTurn=v.turn;caseScreen();return
+ screen=v.stage;lastTurn=v.turn;caseScreen();exitClocks();return
  }
  let changed=old!==v.stage||lastTurn!==v.turn
  if(changed){
@@ -98,11 +102,95 @@ function update(v){
  refreshChat()
 }
 let leaf=0,book=false,caseKey='',caseDraft='',addressee=-1
+function tile(n,personal=false){
+ let cols=personal?3:4,rows=personal?7:3
+ return '<span class="tile" style="background-image:url(/'+(personal?'objects':'evidence')+'.webp);background-size:'+cols*100+'% '+rows*100+'%;background-position:'+((n%cols)*100/(cols-1))+'% '+(Math.floor(n/cols)*100/(rows-1))+'%"></span>'
+}
+function proof(n,line,personal=false){
+ return '<div class="proof"><button type="button" aria-label="그림 확대" onclick="zoomProof(this,'+n+','+personal+')">'+tile(n,personal)+'</button><span>'+esc(line)+'</span></div>'
+}
+function zoomProof(el,n,personal){
+ let viewer=$('zoom');if($('notices'))document.body.append($('notices'))
+ viewer.innerHTML=tile(n,personal)+'<p>'+esc(el.nextElementSibling.textContent)+'</p>'+gold('닫기',"$('zoom').close()")
+ viewer.showModal()
+}
+function reportHTML(a){return a.findings.map((x,k)=>proof(a.art[k],x)).join('')}
+function personalHTML(){
+ if(!g.last)return ''
+ let item=g.bag.at(-1),n=g.evidence?.findIndex(e=>g.last.includes(e[1]))??-1
+ if(item&&g.last.includes('획득'))return proof(g.p[g.i].id*3+g.bag.length-1,g.last,true)+(n>=0?proof(g.art[n],g.evidence[n][1]):'')
+ if(n>=0)return proof(g.art[n],g.last)
+ if(g.last.includes('비쳤던 손'))return proof(2,g.last)
+ if(g.last.includes('훼손'))return proof(9,g.last)
+ return esc(g.last)
+}
+function tipHTML(){return g.intel.map((line,i)=>proof(g.intelArt[i],line)).join('')||'아직 제보가 없습니다.'}
+function exitClocks(){
+ if(!g?.p)return
+ document.querySelectorAll('[data-leave]').forEach(el=>{
+ let left=Math.max(0,Math.ceil((+el.dataset.leave-Date.now()-skew)/1000))
+ el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+ })
+}
+function exitPanel(){
+ let leaving=suspects().filter(j=>g.p[j].leaving)
+ return leaving.length?'<div class="incident" role="status">'+leaving.map(j=>'<div class="status"><b>'+name(j)+' · 퇴장까지</b><strong data-leave="'+g.p[j].leaveAt+'"></strong></div>').join('')+'3분이 지나면 호텔을 떠납니다.'+(g.cop?btn('지금 지목하기','accusation()','full mini'):'')+'</div>':''
+}
+let correspondent=-1,readCount=0
+function whisperChoices(){
+ return g.p.map((p,i)=>i).filter(i=>i!==g.i&&!g.p[i].out&&(g.stage!=='before'||i!==g.officer))
+}
+function privateBox(){
+ let valid=whisperChoices()
+ if(!valid.length)return toast('현재 대화 가능한 사람이 없습니다.')
+ let last=g.mail.filter(m=>m.to===g.i).at(-1)?.i
+ if(valid.includes(last)&&readCount!==g.received)correspondent=last
+ if(!valid.includes(correspondent))correspondent=valid[0]
+ pop('<h2>귓속말</h2><small>선택한 상대와 나만 볼 수 있습니다. 공개 답변과 별개입니다.</small><select id="peer" aria-label="귓속말 상대" onchange="correspondent=+this.value;refreshMail()">'+options(valid.map(j=>[j,short(j)]))+'</select><div id="letters" class="scroll" role="log"></div><form class="send" onsubmit="privateSend(event)"><input maxlength="180" id="note" aria-label="귓속말 내용" placeholder="귓속말 입력"><button class="current">보내기</button></form>')
+ $('peer').value=correspondent;refreshMail()
+}
+function privateSend(e){
+ e.preventDefault()
+ let text=$('note').value.trim()
+ if(!text||!whisperChoices().includes(correspondent))return
+ send('whisper',{j:correspondent,text});$('note').value=''
+}
+function refreshMail(){
+ let box=$('letters')
+ if(box&&modal.open){
+ let rows=g.mail.filter(m=>m.i===correspondent||m.to===correspondent)
+ let sig=JSON.stringify([correspondent,rows])
+ if(box.dataset.sig!==sig){
+ box.dataset.sig=sig;box.innerHTML=rows.map(m=>'<div class="speaker"><b>'+name(m.i)+'</b><br>'+esc(m.text)+'</div>').join('')||'<p>아직 나눈 이야기가 없습니다.</p>'
+ box.scrollTop=box.scrollHeight
+ }
+ if(g.mail.filter(m=>m.to===g.i).at(-1)?.i===correspondent)readCount=g.received
+ }
+ if($('privateButton'))$('privateButton').textContent=g.received>readCount?'귓속말 ●':'귓속말'
+}
+function privateButton(){
+ return g.out?'':'<button class="mini" id="privateButton" onclick="privateBox()">귓속말'+(g.received>readCount?' ●':'')+'</button>'
+}
+function changes(v,prior){
+ if($('notices')&&!$('notices').closest('dialog[open]'))document.body.append($('notices'))
+ if(!prior||prior.code!==v.code){readCount=0;return}
+ let notices=[]
+ v.p.forEach((p,j)=>{
+ if(p.leaving&&!prior.p[j]?.leaving)notices.push(name(j)+' 님이 퇴장을 요청했습니다. 3분 남았습니다.')
+ if(p.out&&!prior.p[j]?.out)notices.push(name(j)+' 님이 호텔을 떠났습니다.')
+ })
+ if(v.received>prior.received&&v.mail.some(m=>m.to===v.i))notices.push(name(v.mail.filter(m=>m.to===v.i).at(-1).i)+' 님의 귓속말이 도착했습니다.')
+ if(notices.length){
+ let bar=$('notices');(document.querySelector('#zoom[open]')||document.querySelector('#modal[open]')||document.body).append(bar)
+ bar.textContent=notices.join(' ');bar.hidden=false;clearTimeout(noticeCount);noticeCount=setTimeout(()=>bar.hidden=true,6500)
+ }
+}
+
 function filePages(){
  return [['검시 기록',autopsy(g)],
- ...g.reports.map(a=>[floor(a.r)+' '+rooms[a.r],a.findings.join('<br>')]),
- ['비밀 제보',g.intel.join('<br>')||'아직 받은 제보가 없습니다.'],
- ...suspects().map(i=>[short(i),[0,1,2].map(n=>trait(g.p[i],n)).join(' · ')+'<br>'+esc(g.alibis[i]||'진술 대기 중')])]
+ ...g.reports.flatMap(a=>a.findings.map((line,i)=>[floor(a.r)+' '+rooms[a.r],proof(a.art[i],line)])),
+ ['비밀 제보',tipHTML()],
+ ...suspects().map(i=>[short(i),esc(g.alibis[i]||'진술 대기 중')])]
 }
 function turnLeaf(delta){
  let pages=filePages()
@@ -138,7 +226,7 @@ function reviewStatements(){reviewed=true;caseKey='';caseScreen()}
 let reviewed=false
 function caseScreen(){
  let cop=g.cop,said=Object.keys(g.alibis).length,me=g.p[g.i],open=g.opened,active=open&&!g.waiting&&!g.leaving&&!g.out
- let key=JSON.stringify([screen,g.brief,g.turn,g.at,open,g.questions,g.pending,said,g.reports.length,g.sent,g.intel.length,g.p.map(p=>p.ready),g.delay])
+ let key=JSON.stringify([screen,g.brief,g.turn,g.at,open,g.questions,g.pending,said,g.reports.length,g.sent,g.intel.length,g.p.map(p=>[p.ready,p.out,p.leaving]),g.delay])
  if(key===caseKey){refreshChat();return}
  caseKey=key
  if(g.brief<2){
@@ -147,21 +235,22 @@ function caseScreen(){
  return
  }
  if(cop&&!open&&!reviewed){
- if(!$('sceneReport'))page('<div id="sceneReport"><small>월영호텔　/　'+floor(g.site)+' '+rooms[g.site]+'</small><h2>현장 감식 결과</h2>'+sceneArt()+'<div class="paper">'+g.reports[0].findings.join('<br>')+'</div>'+gold('진술 확인하기','reviewStatements()')+'</div>','03　EVIDENCE')
+ if(!$('sceneReport'))page('<div id="sceneReport"><small>월영호텔　/　'+floor(g.site)+' '+rooms[g.site]+'</small><h2>현장 감식 결과</h2>'+sceneArt()+'<div class="paper">'+reportHTML(g.reports[0])+'</div>'+gold('진술 확인하기','reviewStatements()')+'</div>','03　EVIDENCE')
  return
  }
  let draft=$('msg')?.value??caseDraft,person=$('person')?.value??addressee,focus=document.activeElement===$('msg'),prev=$('chat'),pos=prev&&prev.scrollHeight-prev.scrollTop-prev.clientHeight>20?prev.scrollTop:null
- let header='<div class="status"><b>'+(open?'수사 '+(g.turn-4)+'/10':'메인홀')+'</b>'+btn('첫 진술 '+said+'/5','statements()','mini')+btn(cop?(book?'수첩 닫기':'수첩 열기'):'내 수첩',cop?'toggleBook()':'pop(journal())','mini')+'</div>'
- let body='',controls='',more='',canAsk=open&&!g.pending.length&&g.questions<3
+ let header='<div class="status"><b>'+(open?'수사 '+(g.turn-4)+(g.turn>14?' · 연장':'/10'):'메인홀')+'</b>'+btn('첫 진술 '+said+'/5','statements()','mini')+btn(cop?(book?'수첩 닫기':'수첩 열기'):'내 수첩',cop?'toggleBook()':'pop(journal())','mini')+'</div>'
+ let body='',controls='',more='',canAsk=open&&!g.pending.length
  let leaving=suspects().filter(j=>g.p[j].leaving)
- if(leaving.length)body+='<div class="incident">퇴장 요청 · '+leaving.map(name).join(', ')+'<br>이번 턴이 끝나면 떠납니다. 범인이 나가면 수사가 실패합니다.</div>'
+ if(leaving.length)body+=exitPanel()
  if(cop){
+ if(open&&!g.questions)body+='<div class="step">첫 추가 질문을 보내면 용의자들의 새 임무가 열립니다.</div>'
  if(book)body+='<div id="sheet"></div>'
- else if(!open)body+='<div class="paper"><b>'+rooms[g.site]+' · 현장 감식</b><br>'+g.reports[0].findings.join('<br>')+'</div>'
- else if(active)body+='<small>방 조사 1회 또는 대기 · 시간제한 없음</small>'+[[3,4,2],[0,1,5]].map((arr,k)=>'<div class="floorRow"><small>'+(k+1)+'층</small>'+arr.map(r=>btn((g.reports.some(x=>x.r===r)?'✓ ':'')+rooms[r],"send('visit',{r:"+r+"})",g.at===r?'current':'')).join('')+'</div>').join('')
+ else if(!open)body+='<div class="paper"><b>'+rooms[g.site]+' · 현장 감식</b><br>'+reportHTML(g.reports[0])+'</div>'
+ else if(active)body+='<small>방에 들어가면 단서가 수첩에 기록됩니다.</small>'+[[3,4,2],[0,1,5]].map((arr,k)=>'<div class="floorRow"><small>'+(k+1)+'층</small>'+arr.map(r=>btn((g.reports.some(x=>x.r===r)?'✓ ':'')+rooms[r],"send('visit',{r:"+r+"})",g.at===r?'current':'')).join('')+'</div>').join('')
 
  if(!open)body+=said===5?gold('현장 조사 종료 · 추가 수사 시작',"send('open')"):'<small>모두의 첫 진술을 기다리고 있습니다.</small>'
- else body+='<div class="status"><small>질문 '+g.questions+' / 3</small>'+(g.pending.length?'':btn('범인 지목','accusation()','mini current'))+(active?btn(leaving.length?'퇴장 허용 · 대기':'메인홀 대기',"send('wait')",'mini'):'')+'</div>'
+ else body+='<div class="status"><small>질문 '+g.questions+'회 · 제한 없음</small>'+(g.pending.length||leaving.length?'':btn('범인 지목','accusation()','mini current'))+(active&&g.questions?btn('메인홀 대기',"send('wait')",'mini'):'')+'</div>'
  }else{
  if(!open)body+='<div class="question">'+promptFor(g)+'<br><small>'+(g.alibis[g.i]?'✓ 진술 완료 · 경관이 현장 조사를 마칠 때까지 이동할 수 없습니다.':'첫 답변은 전체 공개입니다. 거짓 진술과 답변 거부도 가능합니다.')+'</small></div>'
  if(g.question)body+='<div class="question">내게 온 질문<br>'+esc(g.question)+'</div>'
@@ -171,16 +260,17 @@ function caseScreen(){
  if(open&&g.waiting)body+='<small>행동 완료 · '+g.p.filter(p=>p.ready).length+'/6명 준비</small>'
  let input=g.out||cop&&!canAsk?'':'<form onsubmit="submitLine(event)">'+(cop?'<div class="send"><select aria-label="질문 대상" id="person">'+options([[-1,'모두에게'],...suspects().filter(j=>!g.p[j].out).map(j=>[j,short(j)])])+'</select><small>지정한 사람만 답변 · 공개 질문</small></div>':'')+'<div class="send"><input id="msg" autocomplete="off" maxlength="180" placeholder="'+(cop?'추가 질문 입력':!g.alibis[g.i]?'당시 무엇을 했나요?':'공개 답변 입력')+'"><button class="current">'+(cop?'질문':'전송')+'</button></div></form>'
  if(!cop&&!g.out){
- if(open&&!g.leaving)body+='<div class="step">'+short(g.i)+' · '+(g.complete?'임무 완료':g.killer?'탈출 준비 '+g.seal+'/3':g.bag.length+' / 3 · '+(g.lead||'후속 임무'))+'</div>'
+ if(open&&!g.questions)body+='<small>경관의 첫 추가 질문을 기다리고 있습니다. 내 수첩에서 연회 기록을 확인하세요.</small>'
+ if(open&&g.questions&&!g.leaving)body+='<div class="step">'+short(g.i)+' · '+(g.complete?'임무 완료':g.killer?'탈출 준비 '+g.seal+'/3':g.bag.length+' / 3 · '+(g.lead||'후속 임무'))+'</div>'
  if(!g.alibis[g.i]||g.question)controls+=btn('답변을 거부합니다',"send('chat',{text:'답변을 거부합니다.',count:g.questions})",'mini full')
- if(!g.helper)controls+='<small>실명을 들어 범인으로 의심하거나 고발하면 퇴장 전 참고인 서명에 1턴이 필요합니다.</small>'
+ if(g.questions&&!g.helper)controls+='<small>실명을 들어 범인으로 의심하거나 고발하면 퇴장 전 참고인 서명에 1턴이 필요합니다.</small>'
  if(g.witness?.done)controls+=btn('목격 내용 공개',"send('chat',{text:g.witness.recall,count:g.questions})",'mini full')
- if(open&&!g.leaving){
- more=missionPanel()+teamwork()+(g.helper?helperBox():'')+'<div class="paper">'+esc(g.last)+'</div>'
+ if(open&&g.questions&&!g.leaving){
+ more=missionPanel()+teamwork()+(g.helper?helperBox():'')+'<div class="paper">'+personalHTML()+'</div>'
  if(active)more+=(g.delay?btn('참고인 서명 · 1턴',"send('release')",'full'):'')+(g.complete&&!g.delay&&!g.question?gold('퇴장 요청 · '+g.reason,"send('exit')"):'')+'<div id="location"></div>'+btn('메인홀에서 대기 · 1턴',"send('wait')",'full mini')
  }
  }
- let html=header+body+'<div class="status talk"><b>메인홀 · 공개 채팅</b>'+btn('명부','pop(roster())','mini')+'</div><div id="chat" class="scroll" role="log"></div>'+input+controls+more
+ let html=header+body+'<div class="status talk"><b>공개 채팅</b>'+privateButton()+btn('명부','pop(roster())','mini')+'</div><div id="chat" class="scroll" role="log"></div>'+input+controls+more
  if(!$('caseBoard'))page('<section id="caseBoard" class="board"></section>')
  $('caseBoard').innerHTML=html
  if($('msg')){$('msg').value=draft;if(focus)$('msg').focus({preventScroll:true})}
@@ -216,18 +306,18 @@ function missionPanel(){
  (done?'<strong>✓ 미션 완료 · 메인홀에서 퇴장을 요청하세요.</strong>':'<small>히든 미션은 방에 혼자 있어야 성공합니다.</small>')+
  (g.killer&&!pre&&g.erased==null?'<small>선택 임무 · 암실 인화기, 주방 주문서, 현장 건배주 중 물증 하나를 없앨 수 있습니다.</small>':'')+
  (g.helper&&!pre&&!g.sent?'<small>비밀 의뢰 · 수집한 증거를 경찰에게 보내기</small>':'')+
- '<details><summary>내 사연과 임무</summary>'+g.motive+(g.helper?'<p>오 경관은 과거 당신을 누명에서 구해 줬다. 빚을 갚고 싶다면 사건 후 물증 하나를 몰래 보내라.</p>':'')+(w?.done?'<p>'+w.recall+'</p>':'')+'</details></section>'
+ '<details><summary>내 사연과 임무</summary>'+g.motive+'<p>'+g.background+'</p>'+(g.helper?'<p>오 경관은 과거 당신을 누명에서 구해 줬다. 빚을 갚고 싶다면 사건 후 물증 하나를 몰래 보내라.</p>':'')+(w?.done?'<p>'+w.recall+'</p>':'')+'</details></section>'
 }
 function renderMain(){
  if(screen==='verdict'){
- $('mainPanel').innerHTML=card()+crime()+(g.cop?'<h3>최종 지목 · <span id="countdown"></span></h3><p>한 명만 지목할 수 있습니다. 무고한 사람을 지목하면 그 사람도 실패합니다.</p>'+suspects().filter(j=>!g.p[j].out).map(j=>btn(short(j),'confirmAccuse('+j+')','full')).join(''):'<p>경찰의 최종 지목을 기다립니다. <span id="countdown"></span></p>');return
+ $('mainPanel').innerHTML=privateButton()+card()+crime()+(g.cop?'<h3>최종 지목 · <span id="countdown"></span></h3><p>한 명만 지목할 수 있습니다. 무고한 사람을 지목하면 그 사람도 실패합니다.</p>'+suspects().filter(j=>!g.p[j].out).map(j=>btn(short(j),'confirmAccuse('+j+')','full')).join(''):'<p>경찰의 최종 지목을 기다립니다. <span id="countdown"></span></p>');return
  }
  let pre=screen==='before'
  if(pre&&g.killer&&!g.kill&&g.turn===4)place=g.site
- $('mainPanel').innerHTML='<div class="status"><span class="pill">'+(pre?'사건 전 '+g.turn+' / 4':'수사 '+(g.turn-4)+' / 8')+'</span><span class="clock">'+turnTime(g.turn)+'</span><small id="ready"></small><small id="countdown"></small></div>'+missionPanel()+
+ $('mainPanel').innerHTML='<div class="status">'+privateButton()+'<span class="pill">'+(pre?'사건 전 '+g.turn+' / 4':'수사 '+(g.turn-4)+' / 8')+'</span><span class="clock">'+turnTime(g.turn)+'</span><small id="ready"></small><small id="countdown"></small></div>'+missionPanel()+
  '<div class="incident">'+['23:30 · 월영호텔 후원회<br>“계약은 오늘 밤으로 끝입니다.” 백도진은 연회장의 손님 몇 명을 뒤로하고 혼자 있고 싶다며 사람들을 물렸다. 악단이 퇴장하자 흩어질 틈이 생겼다.','복도에서 종업원이 속삭였다. “회장님은 혼자 계시겠답니다.”','폭풍으로 마지막 배가 지연된다. 선착장에 불이 하나둘 꺼진다.','자정까지 5분. 축음기가 멎고, 복도 끝에서 문이 삐걱거린다.'][g.turn-1]+'</div>'+teamwork()+
- (g.question?'<div class="question">경찰　'+g.question+' '+btn('답하기','switchTab(0,true)','mini')+'</div>':'')+
- (g.last&&!g.cop?'<details class="recent" '+(g.last.includes('획득')||g.last.includes('분실물 회수')?'open':'')+'><summary>지난 행동 · '+esc(g.last.split(' — ')[0])+'</summary>'+esc(g.last.split(' — ').slice(1).join(' — '))+'</details>':'')+
+ (g.question?'<div class="question">경찰　'+esc(g.question)+' '+btn('답하기','switchTab(0,true)','mini')+'</div>':'')+
+ (g.last&&!g.cop?'<details class="recent" '+(g.last.includes('획득')||g.last.includes('분실물 회수')?'open':'')+'><summary>지난 행동 · '+esc(g.last.split(' — ')[0])+'</summary>'+personalHTML()+'</details>':'')+
  (g.helper&&!pre?helperBox():'')+
  '<div id="location"></div>'
  locations()
@@ -283,11 +373,11 @@ function side(){
  refreshChat()
 }
 function roster(){
- return '<h3>호텔 명부</h3><small>입장 팔찌 문양 · 셔츠 소매 · 옷핀</small>'+g.p.map((p,j)=>'<div class="line"><strong>'+(p.out?'퇴장 · ':'')+short(j)+'</strong>　'+(p.bot?'봇':esc(p.name))+(j===g.i?' · 나':'')+(j===g.officer?'':'<br><small>'+[0,1,2].map(n=>trait(p,n)).join(' · ')+'</small>')+'</div>').join('')
+ return '<h3>호텔 명부</h3><small>인상착의는 당사자나 목격자에게 물어보세요.</small>'+g.p.map((p,j)=>'<div class="line"><strong>'+(p.out?'퇴장 · ':'')+short(j)+'</strong>　'+(p.bot?'봇':esc(p.name))+(j===g.i?' · 나':'')+(j===g.i&&!g.cop?'<br><small>내 차림 · '+g.look.join(' · ')+'</small>':'')+'</div>').join('')
 }
 function journal(){
- return (g.stage==='before'?'':crime())+(g.witness?.done?'<h3>떠오른 기억</h3><p>'+g.witness.recall+'</p>':'')+(g.cop?'<h3>비밀 제보</h3><p>'+ (g.intel.join('<br>')||'아직 제보가 없습니다.')+'</p>':'')+(g.evidence?.length?'<h3>확보한 물증</h3>'+g.evidence.map(e=>'<p>'+e[1]+'</p>').join(''):'')+
- (!g.killer&&!g.cop?'<h3>소지품 · '+g.bag.length+' / 3</h3>'+g.bag.map(c=>'<details><summary>'+c.item+'</summary>'+c.desc+'</details>').join(''):'')+'<h3>개인 기록</h3><div class="scroll">'+(g.notes.map(([t,m])=>'<div class="line"><strong>'+t+'</strong>　'+esc(m)+'</div>').join('')||'방 안에서 직접 본 행동과 수색 결과가 여기에 기록됩니다.')+'</div>'
+ return (g.stage==='before'?'':crime())+(g.cop?'':'<h3>연회에서 있었던 일</h3><p>'+g.background+'</p><small>내 차림 · '+g.look.join(' · ')+'</small>')+(g.witness?.done?'<h3>떠오른 기억</h3>'+proof(2,g.witness.recall):'')+(g.cop?'<h3>비밀 제보</h3><p>'+ (tipHTML())+'</p>':'')+(g.evidence?.length?'<h3>확보한 물증</h3>'+g.evidence.map((e,i)=>proof(g.art[i],e[1])).join(''):'')+
+ (!g.killer&&!g.cop?'<h3>소지품 · '+g.bag.length+' / 3</h3>'+g.bag.map((c,i)=>proof(g.p[g.i].id*3+i,c.item+' — '+c.desc,true)).join(''):'')+'<h3>개인 기록</h3><div class="scroll">'+(g.notes.map(([t,m])=>'<div class="line"><strong>'+t+'</strong>　'+esc(m)+'</div>').join('')||'방 안에서 직접 본 행동과 수색 결과가 여기에 기록됩니다.')+'</div>'
 }
 function dialogue(){return '<h3>메인홀 진술 기록</h3><div id="chat" class="scroll"></div>'}
 function refreshChat(){
@@ -298,7 +388,7 @@ function refreshChat(){
 }
 function confirmAccuse(j){modal.close();pop('<h2>'+name(j)+' 지목</h2>한 번 결정하면 돌이킬 수 없습니다.'+btn('범인으로 확정',`modal.close();send('accuse',{j:${j}})`,'full'))}
 function result(){
- page('<h2>'+(g.p[g.i].won?'당신의 목표를 이뤘습니다':'당신의 목표가 좌절됐습니다')+'</h2><article class="clue">진범은 <b>'+short(g.k)+'</b>.<br>'+turnTime(g.kill)+'에 '+rooms[g.site]+'의 잔에 독을 넣었다.<br>'+(g.accused==null?'범인이 호텔을 떠나 수사에 실패했다.':'경찰이 지목한 인물은 '+name(g.accused)+'.')+'</article>'+g.p.map((p,j)=>'<div class="line"><strong>'+name(j)+' · '+(j===g.k?'범인':j===g.h?'비밀 조력자':roles[p.id][1])+' · '+(p.won?'성공':'실패')+'</strong>　'+(p.bot?'봇':esc(p.name))+'<br>'+p.ending+'</div>').join('')+gold('첫 화면으로','home()'),'EPILOGUE')
+ page('<h2>'+(g.p[g.i].won?'당신의 목표를 이뤘습니다':'당신의 목표가 좌절됐습니다')+'</h2><article class="clue">진범은 <b>'+short(g.k)+'</b>.<br>'+turnTime(g.kill)+'에 '+rooms[g.site]+'의 잔에 독을 넣었다.<br>'+(g.accused==null?'범인이 호텔을 떠나 수사에 실패했다.':'경찰이 지목한 인물은 '+name(g.accused)+'.')+'<br>'+g.explanation+'</article>'+g.p.map((p,j)=>'<div class="line"><strong>'+name(j)+' · '+(j===g.k?'범인':j===g.h?'비밀 조력자':roles[p.id][1])+' · '+(p.won?'성공':'실패')+'</strong>　'+(p.bot?'봇':esc(p.name))+'<br>'+p.ending+'</div>').join('')+gold('첫 화면으로','home()'),'EPILOGUE')
 }
 try{session=JSON.parse(sessionStorage.wol)}catch{}
 if(invite&&invite!==session?.code)setup(false);else {home();if(session)resume()}
