@@ -6,7 +6,7 @@ async function api(db,b,now=Date.now()){
  let expire=now+7200000
  if(b.op==='create'){
  code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')
- let g={layout:6,code,solo:!!b.solo,stage:'lobby',p:[{name,key,volunteer:!!b.volunteer}]}
+ let g={layout:7,code,solo:!!b.solo,stage:'lobby',p:[{name,key,volunteer:!!b.volunteer}]}
  if(g.solo){begin(g,now);tick(g,now)}
  await db.prepare('DELETE FROM rooms WHERE expires < ?').bind(now).run()
  await db.prepare('INSERT INTO rooms VALUES (?,0,?,?)').bind(code,expire,JSON.stringify(g)).run()
@@ -17,7 +17,7 @@ async function api(db,b,now=Date.now()){
  let row=await db.prepare('SELECT * FROM rooms WHERE code=? AND expires>?').bind(code,now).first()
  if(!row)throw Error('만료되었거나 없는 방입니다.')
  let g=JSON.parse(row.data),i=g.p.findIndex(p=>p.key===key)
- if(g.layout!==6)throw Error('새 에피소드가 시작됐어요. 새 방을 만들어 주세요.')
+ if(g.layout!==7)throw Error('새 에피소드가 시작됐어요. 새 방을 만들어 주세요.')
  if(i<0){
  if(b.op!=='join'||g.solo||g.stage!=='lobby')throw Error('이미 시작했거나 참여할 수 없는 방입니다.')
  if(g.p.length>=6)throw Error('정원이 찼어요.')
