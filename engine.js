@@ -1,4 +1,4 @@
-const rooms=['서재','음악실','온실','주방','연회장','암실','1층 복도','중앙 계단','2층 복도']
+const rooms=['서재','음악실','온실','주방','연회장','암실','메인홀']
 const items=[
  ['책장','찾기','책등 사이로 종이 모서리가 보인다. 누군가 책을 빼내고 다시 꽂아 뒀다.'],
  ['금고','열기','서류가 칸마다 봉인돼 있다. 어느 칸인지 먼저 알아내야 한다.'],
@@ -23,7 +23,7 @@ const roles=[['한서윤','피아니스트','도진이 내 곡을 훔쳤다. 원
 roles.push(['오지한','경찰','폭풍 속 마지막 연락을 받고 월영도에 도착했다.'])
 const topics=['그 시각 어디에 있었습니까?','무엇을 찾으러 왔습니까?','누구를 목격했습니까?']
 const turnTime=n=>n<=4?'23:'+String(35+n*5).padStart(2,'0'):'00:'+String((n-4)*5).padStart(2,'0')
-const floor=r=>[0,1,5].includes(r)?'2층':'1층'
+const floor=r=>r===6?'1층':[0,1,5].includes(r)?'2층':'1층'
 const reveal=['잔의 밀랍에 찍힌 문양','복도 사진에 비친 소매','주문서에 끼인 핀 조각']
 const features=[['달 문양','별 문양'],['흰 소매','검은 소매'],['금색 핀','은색 핀']]
 const trait=(p,n)=>features[n][p.mark>>n&1]
@@ -72,15 +72,46 @@ function begin(g,now){
  g.officer=ids.indexOf(7)
  let [k,h]=mix(participants(g)),mark=rnd(8),diff=mix([1,2,4,mix([3,5,6,7])[0]])
  Object.assign(g,{stage:'before',turn:1,k,h,site:2+rnd(3),kill:0,planned:1+rnd(4),chat:[],intel:[],sent:false,deadline:now+50000,accused:null,claims:{},tips:{}})
- g.p.forEach((p,i)=>Object.assign(p,{id:ids[i],mark:i===k?mark:i===g.officer?0:mark^diff.pop(),at:-1,bag:[],answer:rnd(3),notes:[],history:[],finds:[],last:'',order:null,asked:0,spoke:0}))
+ g.p.forEach((p,i)=>Object.assign(p,{id:ids[i],mark:i===k?mark:i===g.officer?0:mark^diff.pop(),at:hall,bag:[],answer:rnd(3),notes:[],history:[],finds:[],last:'',order:null,asked:0,spoke:0}))
 }
 function clue(g,n){return reveal[n]+' · '+trait(g.p[g.k],n)}
 function caseFiles(g){return [3*g.site+1,16,11]}
+const hall=6
+const keepsakes=['연주회 입장권','필름 케이스','어머니의 브로치','호텔 열쇠','취재 수첩','공연 카드','목탄 연필']
+const spots=['난초 화분 옆 물받이','조리대 옆 은쟁반','초상화 밑 유리 진열장']
+function witnessInfo(g,p){
+ if(!p.trace)return null
+ let item=keepsakes[p.id],spot=spots[g.site-2]
+ let obj=item+((item.charCodeAt(item.length-1)-44032)%28?'을':'를');return {done:!!p.recalled,item,spot,recall:p.recalled||'',text:turnTime(g.kill)+'에 '+rooms[g.site]+(p.trace==='inside'?'에서 잔 부딪히는 소리에 놀라':' 앞을 지나다 잔 부딪히는 소리에 돌아보며')+' '+obj+' 떨어뜨렸다. '+spot+' 근처를 다시 살펴보자.'}
+}
+function recall(g,p){
+ let info=witnessInfo(g,p)
+ p.recalled='분실물 회수 · '+info.item+'. '+info.spot+'에 비쳤던 손이 떠올랐다. 잔에 무언가를 떨어뜨리던 사람의 손목에는 '+trait(g.p[g.k],0)+' 팔찌가 있었다.'
+ if(!p.finds.includes(0))p.finds.push(0)
+ return p.recalled
+}
+function inspectRoom(g,p,r){
+ let findings=[]
+ caseFiles(g).forEach((o,n)=>{
+ if(Math.floor(o/3)!==r)return
+ if(g.erased===n){findings.push(items[o][0]+'에 남은 흔적이 지워져 있다.');return}
+ if(!p.finds.includes(n))p.finds.push(n)
+ findings.push(clue(g,n))
+ })
+ if(!findings.length) findings.push(['투숙 대장에 입장 팔찌의 문양이 기록돼 있다. 명부에서 대조할 수 있다.','연주가 멈춘 시각은 '+turnTime(g.kill)+'. 그때의 행적을 물어보자.','이곳의 잔에는 다른 손님의 이름이 적혀 있다.','주문서가 찢겨 있다.','도진의 자리는 연단 옆이었다. 독이 들어간 장소는 '+rooms[g.site]+'이다.','현상액이 쏟아졌다.'][r])
+ p.report={r,turn:g.turn,findings}
+ record(g,p,rooms[r]+' 입장 · '+findings.join(' / '))
+ return p.report
+}
+function canRest(g,i){
+ let p=g.p[i]
+ return i!==g.officer&&(i===g.k?!!g.kill:p.bag.length===3)&&(!p.trace||p.recalled)
+}
 function search(g,i,o,choice){
  let p=g.p[i],s=stories[p.id],file=caseFiles(g).indexOf(o),glass=[7,10,13].includes(o)
- if(file>=0&&g.erased===file&&g.stage==='investigate')return '물증을 누군가 훼손했다. 남은 기록과 증언을 대조하자.'
+ let lost=file>=0&&g.erased===file&&g.stage==='investigate'
  let result=items[o][2]+' 필요한 것은 없었다.'
- if(g.stage==='investigate'&&file>=0){
+ if(lost)result='물증을 누군가 훼손했다. 남은 기록과 증언을 대조하자.';else if(g.stage==='investigate'&&file>=0){
  if(!p.finds.includes(file))p.finds.push(file)
  result=clue(g,file)
  }else if(glass)result+=Math.floor(o/3)===g.site?' 잔 아래 백도진의 서명이 보인다.':' 도진의 잔은 여기에 없다.'
@@ -91,29 +122,31 @@ function search(g,i,o,choice){
  else{
  let desc=n===2?s[2]:part[2].replace('★',s[7][3][p.answer])
  p.bag.push({item:part[1],desc})
- result='획득 · '+part[1]+' — '+desc+(file>=0&&g.stage==='investigate'?' / '+clue(g,file):'')
+ result='획득 · '+part[1]+' — '+desc+(!lost&&file>=0&&g.stage==='investigate'?' / '+clue(g,file):'')
  }
- }else if(p.bag.some((_,j)=>s[5+j][0]===o))result='이미 수색했다. 소지품을 확인하자.'+(file>=0&&g.stage==='investigate'?' / '+clue(g,file):'')
+ }else if(p.bag.some((_,j)=>s[5+j][0]===o))result='이미 수색했다. 소지품을 확인하자.'+(!lost&&file>=0&&g.stage==='investigate'?' / '+clue(g,file):'')
  }
  return result
 }
 function botOrder(g,i){
  let p=g.p[i],s=stories[p.id]
  if(i===g.officer){
- // The bot reviews two exhibits and relies on testimony for corroboration.
- let o=caseFiles(g)[(g.turn-5)%2]
- return g.turn<=6?{o}:{o:-1,r:4}
+ let r=g.turn===5?g.site:5
+ return g.turn<=6?{o:-1,r,inspect:true}:{o:-1,r:hall}
  }
  if(i===g.k&&g.stage==='before'&&g.turn===g.planned)return {o:3*g.site+1,kill:true}
+ if(g.stage==='investigate'&&p.trace&&!p.recalled)return {o:-1,r:g.site,recall:true}
  let next=s[5+p.bag.length]
  if(i!==g.k&&next&&rnd(5)!==0)return {o:next[0],choice:p.answer}
  if(i===g.h&&g.stage==='investigate'&&!g.sent)return {o:g.erased===2?16:11}
+ if((g.stage==='before'&&p.bag.length===3||canRest(g,i)))return {o:-1,r:hall}
  return {o:rnd(18)}
 }
 function statement(g,j,q){
  let p=g.p[j],old=p.history[g.kill-1],here=old.r
  if(q===1)return stories[p.id][4]
  if(j!==g.h&&rnd(5)===0)return '그 질문에는 답하지 않겠습니다.'
+ if(q===2&&p.recalled&&j!==g.k)return p.recalled
  if(q===2){
  let seen=old.seen.filter(a=>j!==g.k||a!==g.h)
  return seen.length&&j!==g.k?rooms[here]+'에서 '+titleFor(g.p[seen[0]])+' 님을 봤어요.':'기억나는 사람이 없어요.'
@@ -153,7 +186,7 @@ function resolve(g,now){
  if(!before&&g.p[g.k].order?.erase)g.erased=caseFiles(g).indexOf(g.p[g.k].order.o)
  let orders=g.p.map((p,i)=>{
  if(!active(g,i))return null
- let order=p.bot?botOrder(g,i):p.order||{o:-1,r:p.at<0?4:p.at}
+ let order=p.rest?{o:-1,r:hall}:p.bot?botOrder(g,i):p.order||{o:-1,r:p.at<0?hall:p.at}
  if(before&&i===g.k&&!g.kill&&g.turn===4)order={o:3*g.site+1,kill:true}
  p.at=order.o<0?order.r:Math.floor(order.o/3)
  return order
@@ -164,11 +197,23 @@ function resolve(g,now){
  let seen=orders.map((b,j)=>b&&i!==j&&p.at===g.p[j].at?j:-1).filter(v=>v>=0)
  p.history.push({r:p.at,seen})
  let result='잠시 멈춰 주변을 살폈다.'
- if(order.kill){
- g.kill=g.turn;result='도진의 건배주에 독을 넣었다. 자정까지 다른 사람들과 어울려 의심을 피하자.'
+ if(order.inspect){
+ let report=p.report?.turn===g.turn?p.report:inspectRoom(g,p,order.r)
+ result=report.findings.join(' / ');action='일괄 조사'
+ }else if(order.recall){result=recall(g,p);action='분실물 찾기'}
+ else if(order.kill){
+ g.kill=g.turn
+ let watchers=participants(g).filter(j=>j!==i&&g.p[j].at===g.site)
+ if(watchers.length)watchers.forEach(j=>g.p[j].trace='inside')
+ else g.p[mix(participants(g).filter(j=>j!==i))[0]].trace='door'
+ for(let visitor of g.p.filter(v=>v.trace)){
+ let line=visitor.trace==='inside'?'등 뒤에서':'메인홀로 가던 길에 '+rooms[g.site]+' 문틈으로'
+ record(g,visitor,line+' 잔이 부딪히는 소리가 들렸다. 무언가 바닥에 떨어졌다.')
+ }
+ result='도진의 건배주에 독을 넣었다. 자정까지 다른 사람들과 어울려 의심을 피하자.'
  }else if(order.erase)result='이곳에 남긴 흔적을 없앴다. 이미 수집된 증거는 지울 수 없다.';else if(o>=0)result=search(g,i,o,order.choice)
  p.last=rooms[p.at]+' · '+action+' — '+result
- record(g,p,p.last)
+ if(!order.inspect)record(g,p,p.last)
  for(let j of seen){
  let a=orders[j].o
  record(g,p,rooms[p.at]+'에서 '+titleFor(g.p[j])+' 목격 · '+(a<0?'주변 관찰':items[a][0]+' 수색'))
@@ -190,7 +235,8 @@ function resolve(g,now){
  let found=g.p[g.h].finds
  if(found.length)tip(g,found.includes(2)?2:found[0])
  }
- if(g.turn===12){
+ if(g.turn===12||(!before&&g.turn>=7&&participants(g).every(j=>g.p[j].at===hall&&canRest(g,j)&&(g.p[j].rest||g.p[j].bot))&&(g.p[g.officer].bot||g.p[g.officer].at===hall))){
+ g.p.forEach(p=>p.at=hall)
  g.stage='verdict';g.deadline=now+60000
  if(g.p[g.officer].bot)decide(g)
  return
@@ -198,6 +244,11 @@ function resolve(g,now){
  g.turn++;g.deadline=now+(g.turn<5?50000:70000)
  if(g.turn===5){
  g.stage='investigate'
+ for(let p of g.p){
+ p.at=hall;p.rest=false
+ if(p.trace)record(g,p,'분실물 · '+witnessInfo(g,p).text)
+ }
+ message(g,-1,'경찰이 도착했다. 전원이 1층 메인홀에 모였다.')
  message(g,-1,'자정의 건배 직후 백도진이 숨졌다. '+turnTime(g.kill)+', '+rooms[g.site]+'에서 잔에 독이 들어갔다.')
  for(let j of participants(g))if(g.p[j].bot)message(g,j,statement(g,j,0))
  }
@@ -209,7 +260,7 @@ function resolve(g,now){
 }
 function tick(g,now){
  while(g.stage==='before'||g.stage==='investigate'){
- let ready=g.p.every((p,i)=>!active(g,i)||p.bot||p.order)
+ let ready=g.p.every((p,i)=>!active(g,i)||p.bot||p.rest||p.order)
  if(!ready&&(g.solo||now<g.deadline))break
  resolve(g,ready?now:g.deadline)
  }
@@ -222,8 +273,16 @@ function play(g,i,b,now){
  let p=g.p[i],o=b.o,j=b.j
  if(g.stage==='verdict'&&i===g.officer&&b.op==='accuse'&&valid(g,j)){finish(g,j);return}
  if(!active(g,i))return
+ if(b.op==='hall'&&!p.order&&!(i===g.k&&!g.kill&&g.turn===4)){p.at=hall;p.rest=false}
+ if(b.op==='rest'&&!p.order&&canRest(g,i)&&g.stage==='investigate'){p.at=hall;p.rest=true}
+ if(b.op==='visit'&&g.stage==='investigate'&&i===g.officer&&!p.order&&Number.isInteger(b.r)&&b.r>=0&&b.r<6){
+ p.at=b.r;inspectRoom(g,p,b.r);p.order={o:-1,r:b.r,inspect:true}
+ }
+ if(b.op==='recall'&&!p.order&&g.stage==='investigate'&&p.trace&&!p.recalled){p.rest=false;p.order={o:-1,r:g.site,recall:true}}
  if(b.op==='order'&&!p.order&&Number.isInteger(o)&&o>=-1&&o<18){
- if(o===-1&&(!Number.isInteger(b.r)||b.r<0||b.r>=6))return
+ if(i===g.officer&&(o!==-1||b.r!==hall))return
+ p.rest=false
+ if(o===-1&&(!Number.isInteger(b.r)||b.r<0||b.r>6))return
  if(b.kill&&(i!==g.k||g.kill||g.stage!=='before'||o!==3*g.site+1))return
  if(i===g.k&&g.stage==='before'&&!g.kill&&g.turn===4&&!b.kill)return
  if(b.erase&&(g.stage!=='investigate'||i!==g.k||g.erased!=null||!caseFiles(g).includes(o)))return
@@ -236,13 +295,14 @@ function play(g,i,b,now){
  if(b.op==='tip'&&i===g.h&&p.finds.includes(b.n))tip(g,b.n)
  if(b.op==='speak'&&i!==g.officer&&p.spoke!==g.turn){
  let text=''
- if(b.kind==='claim'&&Number.isInteger(b.r)&&rooms[b.r]&&b.r<6){text=turnTime(g.kill)+'에 '+rooms[b.r]+'에 있었어요.';g.claims[i]=b.r}
+ if(b.kind==='claim'&&Number.isInteger(b.r)&&rooms[b.r]&&b.r<=6){text=turnTime(g.kill)+'에 '+rooms[b.r]+'에 있었어요.';g.claims[i]=b.r}
  if(b.kind==='suspect'&&valid(g,j)&&i!==j){text=titleFor(g.p[j])+' 님이 수상합니다.';g.tips[i]=j}
- if(b.kind==='witness'&&valid(g,j)&&i!==j&&Number.isInteger(b.r)&&b.r>=0&&b.r<6){
+ if(b.kind==='witness'&&valid(g,j)&&i!==j&&Number.isInteger(b.r)&&b.r>=0&&b.r<=6){
  text=turnTime(g.kill)+'에 '+rooms[b.r]+'에서 '+titleFor(g.p[j])+' 님을 봤습니다.'
  if(b.r===g.site)g.tips[i]=j
  else if(g.tips[i]===j)delete g.tips[i]
  }
+ if(b.kind==='memory'&&p.recalled)text=p.recalled
  if(b.kind==='silent')text='답변을 거부하겠습니다.'
  if(b.kind==='cover')text=stories[p.id][4]
  if(text){p.spoke=g.turn;p.question='';message(g,i,text)
@@ -257,14 +317,14 @@ function play(g,i,b,now){
 function view(g,i,now){
  let p=g.p[i],end=g.stage==='end',cop=i===g.officer
  let v={code:g.code,solo:g.solo,i,stage:g.stage,now,turn:g.turn,deadline:g.solo?null:g.deadline,
- p:g.p.map((q,j)=>({name:q.name,bot:q.bot,id:q.id,mark:q.mark,ready:!!q.order||q.bot,...(end?{won:j===g.officer?g.accused===g.k:j===g.k?!!g.kill&&g.accused!==j:q.bag.length===3&&g.accused!==j,done:q.bag.length,ending:j===g.officer?g.accused===g.k?'진범을 검거했다.':'사건을 해결하지 못했다.':j===g.k?g.accused===j?'범행이 드러났다.':'수사망을 빠져나갔다.':g.accused===j?'범인으로 몰려 모든 것을 잃었다.':stories[q.id][q.bag.length===3?2:3]}:{} )}))}
+ p:g.p.map((q,j)=>({name:q.name,bot:q.bot,id:q.id,mark:q.mark,ready:!!q.order||q.bot||!!q.rest,...(end?{won:j===g.officer?g.accused===g.k:j===g.k?!!g.kill&&g.accused!==j:q.bag.length===3&&g.accused!==j,done:q.bag.length,ending:j===g.officer?g.accused===g.k?'진범을 검거했다.':'사건을 해결하지 못했다.':j===g.k?g.accused===j?'범행이 드러났다.':'수사망을 빠져나갔다.':g.accused===j?'범인으로 몰려 모든 것을 잃었다.':stories[q.id][q.bag.length===3?2:3]}:{} )}))}
  if(g.stage==='lobby')return v
  let s=stories[p.id],n=p.bag.length,part=s?.[5+n]
- Object.assign(v,{cop,officer:g.officer,helper:i===g.h,killer:i===g.k,notes:p.notes,last:p.last,bag:p.bag,waiting:!!p.order,question:p.question,spoke:p.spoke===g.turn,asked:p.asked===g.turn,
+ Object.assign(v,{at:p.at,rest:!!p.rest,canRest:g.stage==='investigate'&&!!canRest(g,i),witness:g.stage==='before'?null:witnessInfo(g,p),report:cop?p.report:null,cop,officer:g.officer,helper:i===g.h,killer:i===g.k,notes:p.notes,last:p.last,bag:p.bag,waiting:!!p.order,question:p.question,spoke:p.spoke===g.turn,asked:p.asked===g.turn,
  motive:cop?roles[7][2]:i===g.k?roles[p.id][2]+' 도진을 없애기로 결심했다.':s[1],goal:cop?'진범을 한 명 지목하라':i===g.k?'백도진을 살해하고 지목을 피하라':s[0],
  ...(i!==g.k&&!cop&&part?{lead:rooms[Math.floor(part[0]/3)],...(n===2?{puzzle:{o:part[0],prompt:part[2],options:part[3]}}:{})}:{}),
  ...(i===g.k?{site:g.site,kill:g.kill,erased:g.erased}:{}),...(i===g.h?{sent:g.sent}:{})})
- if(g.stage!=='before')Object.assign(v,{chat:g.chat,site:g.site,kill:g.kill,evidence:p.finds.map(n=>[n,clue(g,n)]),intel:cop?g.intel.map(n=>clue(g,n)):[]})
+ if(g.stage!=='before')Object.assign(v,{gathered:g.p.filter(x=>x.at===hall).length,chat:g.chat,site:g.site,kill:g.kill,evidence:p.finds.map(n=>[n,clue(g,n)]),intel:cop?g.intel.map(n=>clue(g,n)):[]})
  if(end)Object.assign(v,{k:g.k,h:g.h,accused:g.accused})
  return v
 }
