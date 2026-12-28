@@ -1,0 +1,1 @@
+{"name":"wolyeong","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node test.mjs","db:generate":"drizzle-kit generate","dev":"node local.mjs"},"devDependencies":{"drizzle-kit":"0.31.10","drizzle-orm":"0.45.2"}}
