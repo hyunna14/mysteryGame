@@ -14,12 +14,12 @@ function begin(g,now){
  })
  let k=slot(g,0),[a,b,c,d]=mix(guests(g).filter(i=>i!==k))
  Object.assign(g,{k,shock:mix([k,a,b]),print:mix([k,b,c]),entry:mix([k,c,a])})
- g.p.forEach(p=>p.order=[...roles[p.id][2],...mix([...Array(12).keys()])])
+ g.p.forEach(p=>p.order=[...roles[p.id][2],...(p.id===2?[5]:[]),...mix([...Array(12).keys()])])
 }
 function start(g,now){
  g.stage='play';g.last=now;g.start=now
  g.p.forEach((p,j)=>{p.moveAt=now;p.next=now+1000+j*440;p.r=0})
- msg(g,g.c,'유태건 회장이 방금 집무실에서 살해됐습니다. 21시 30분부터 22시까지의 기록을 복구해 주세요.')
+ msg(g,g.c,'유태건 회장이 방금 집무실에서 살해됐습니다. 18시부터 18시 30분까지의 기록을 복구해 주세요.')
 }
 function collect(g,i,n){
  let p=g.p[i]
@@ -49,7 +49,7 @@ function moveBot(g,i,now,dt){
  if(p.id===5&&p.found.length%2===0&&p.found.length<=6)ask(g,-1,['무엇을 보러 왔습니까?','집무실에서 뭘 봤나요?','배지를 단 사람이 있었습니까?'][p.found.length/2-1])
  if(done(p)&&p.id!==5){
  if(p.id===0)lock(g,i,2)
- decide(g,i,p.id===2?Number(Math.random()<.5):p.id===1?Number(g.p[slot(g,0)].filed?.choice===0):0,now)
+ decide(g,i,p.id===2?1:p.id===1?Number(g.p[slot(g,0)].filed?.choice===0):0,now)
  }
 }
 function ask(g,j,text){
@@ -133,7 +133,7 @@ function challenge(n,id,seed){
 function view(g,i,now){
  let p=g.p[i],v={stage:g.stage,now,solo:g.solo,code:g.code,i,c:g.c,players:g.p.map(a=>({id:a.id,name:a.name,bot:a.bot,volunteer:a.volunteer,ready:a.ready,submitted:!!a.filed}))}
  if(g.stage==='lobby')return v
- v.cop=i===g.c;v.me=p.id;v.badge=p.badge;v.role=roles[p.id]
+ v.cop=i===g.c;v.me=p.id;v.badge=p.badge;v.role=brief(p);v.reunited=reunited(p)
  if(g.stage==='intro')return v
  Object.assign(v,{deadline:g.deadline,chat:g.chat,mail:p.private,question:p.question,phone:phone(g,i),position:{r:p.r,x:p.x,y:p.y},nearby:g.p.map((a,j)=>a.r===p.r?{j,x:a.x,y:a.y,scan:a.scanning}:null).filter(Boolean),
  found:p.found.map(n=>({n,text:evidence(g,n),public:g.p.some(x=>x.shared.includes(n)),shared:p.shared.includes(n)})),hidden:p.hidden,blocked:Object.keys(g.blocked).map(Number),filed:p.filed,

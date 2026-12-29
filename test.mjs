@@ -54,13 +54,13 @@ assert.ok(g.p.slice(1).every(p=>p.found.length>=3))
 g.p[0].found=[2,8,11,10];play(g,0,{op:'file',choice:g.k},now)
 assert.equal(g.stage,'end');assert.equal(g.outcome.accused,g.k)
 console.log('OK: 200 cases, 12 stations, six clients, privacy, bots, endings')
-for(let mask=0;mask<32;mask++)for(let arrest=0;arrest<5;arrest++){
+for(let mask=0;mask<48;mask++)for(let arrest=0;arrest<5;arrest++){
  let game={p:Array.from({length:6},()=>({}))}
  begin(game,now)
  const seat=id=>game.p.findIndex(p=>p.id===id)
  for(let i=0;i<6;i++)play(game,i,{op:'ready'},now)
  for(let id=0;id<6;id++){
- let i=seat(id),choice=id===5?seat(arrest):mask>>id&1
+ let i=seat(id),choice=id===5?seat(arrest):id===2&&mask>=32?2:mask>>(mask>=32&&id>2?id-1:id)&1
  play(game,i,{op:'file',choice},now)
  assert.equal(game.p[i].filed,undefined)
  assert.equal(view(game,i,now).outcome,undefined)
@@ -71,7 +71,23 @@ for(let mask=0;mask<32;mask++)for(let arrest=0;arrest<5;arrest++){
  assert.equal(o.results[game.c].win,arrest===0)
  assert.equal(o.results[seat(arrest)].win,false)
  assert.equal(o.results[seat(1)].win,arrest!==1&&!(mask&1))
- assert.equal(o.results[seat(3)].win,arrest!==3&&!!(mask&4)&&!(mask&8))
- assert.equal(o.results[seat(4)].win,arrest!==4&&!(mask&16))
+ assert.equal(o.results[seat(3)].win,mask>=32&&arrest!==3&&!(mask&4))
+ assert.equal(o.results[seat(2)].win,mask<32&&arrest!==2&&!!(mask&4))
+ assert.equal(o.results[seat(4)].win,arrest!==4&&!(mask&(mask>=32?8:16)))
 }
-console.log('160 endings OK')
+console.log('240 endings OK')
+let z={p:Array.from({length:6},()=>({}))}
+begin(z,now)
+let si=z.p.findIndex(x=>x.id===2)
+assert.equal(view(z,si,now).role[1],'언니의 생사를 확인하라.')
+assert.deepEqual(view(z,si,now).role[4],[])
+for(let i=0;i<6;i++)play(z,i,{op:'ready'},now)
+z.p[si].found=[4,0,9]
+assert.match(view(z,si,now).role[1],/폭로하고/)
+assert.equal(view(z,si,now).readyToFile,false)
+z.p[si].found.push(5)
+assert.equal(view(z,si,now).readyToFile,true)
+assert.match(view(z,si,now).phone.at(-1),/익명/)
+play(z,si,{op:'file',choice:2},now)
+assert.equal(z.p[si].filed.choice,2)
+console.log('Secretary mission progression OK')

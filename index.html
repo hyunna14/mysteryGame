@@ -60,7 +60,7 @@ async function sync(){
  finally{busy=false;next=Date.now()+(dirty?80:g?.stage==='play'?540:1150);if(queue.length)sync()}
 }
 setInterval(()=>{if(live&&Date.now()>=next&&(g?.stage!=='end'))sync();if($('clock'))$('clock').textContent=timeLeft()},100)
-function timeLeft(){if(!g.deadline)return '22:15　LIVE';let t=Math.max(0,Math.ceil((g.deadline-Date.now()-clock)/1000));return '마감 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function timeLeft(){if(!g.deadline)return '18:45　LIVE';let t=Math.max(0,Math.ceil((g.deadline-Date.now()-clock)/1000));return '마감 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function apply(v){
  let prev=g;g=v;clock=v.now-Date.now()
  let changed=prev?.stage!==g.stage
@@ -69,7 +69,7 @@ function apply(v){
  if(g.stage==='intro'){if(changed||g.players[g.i].ready)intro();return}
  if(g.stage==='end'){live=false;save(null);ending();return}
  if(changed){pos={...g.position};playUI()
- if(prev?.stage==='intro')box('공개실 · 22:15','<div class="mono">김 준 경위</div><p>“모두 자리에 계십시오. 스위스에서 요양 중이라던 유태건 회장이 살해됐습니다. 바로 이 저택 집무실에서요.”</p><p>'+(g.cop?'다섯 사람의 눈이 내게 쏠린다. 지워진 30분을 복원해 범인을 찾아야 한다.':'“그럼… 내가 회장을 죽였을 수도 있다는 거야?”')+'</p><small>'+g.role[1]+'</small>'+primary('탐색 시작','closeBox()'))
+
  }
  if(!dirty&&!change&&!queue.some(t=>t.op==="move")&&pos.r===g.position.r&&dist(pos,g.position)>4)pos={...g.position}
  if(prev?.stage==='play'&&g.deadline&&!prev.deadline)toast('첫 결정이 봉인됐습니다. 3분 남았습니다.')
@@ -89,12 +89,18 @@ function intro(){
  [pname(g.i)+' · '+cast[g.me][1],g.role[0]],
  ['비공개 목표',g.role[1]],
  ...(cop?[
- ['22:00 · 저택 앞','해수에게서 뒤늦게 문자가 왔다. “형사님, 여기 제가 있어요.” 첨부 전송 실패. 그 순간 저택에서 구조 요청이 들어왔다.'],
- ['22:10 · 집무실 감식 보고','“경위님, 스위스에 있어야 할 유태건이 맞습니다. 사망 추정 21시 35분에서 22시 사이. 후두부 둔력 손상입니다. 공개실 다섯 명은 보안 펄스로 직전 30분을 잊었습니다.”']]:[
- [pname(g.i),'“아… 머리가 어지러워. 맞아, 오늘 오르비스 승계식이었지. 회장님은 스위스에 계셔서 AI가 대신 발표한다고 했는데…”'],
- ['22:15 · 공개실','다섯 사람이 식탁에 앉아 있다. 휴대폰에 ‘보안 펄스 작동 · 21:30~22:00 기억 손실’이 떠 있다. 문이 열리고 경찰 배지가 보인다.']])]
+ ['18:30 · 저택 앞','해수에게서 뒤늦게 문자가 왔다. “형사님, 여기 제가 있어요.” 첨부 전송 실패. 그 순간 저택에서 구조 요청이 들어왔다.'],
+ ['18:39 · 집무실 감식 보고','“경위님, 사망자는 유태건입니다. 긴급 부검 결과 사인은 후두부 둔력 손상입니다. 사망 추정 시각은 오후 6시 5분에서 6시 30분 사이입니다. 공개실의 다섯 사람은 보안 펄스로 오후 6시부터 30분간의 일을 기억하지 못합니다.”']]:[
+ [pname(g.i)+' · 벽시계를 올려다본다','“오후 6시 40분… 승계식이 6시에 시작한다고 했는데 벌써 40분이나 지났어. 머리도 어지럽고… 무슨 일이 있었더라?”'],
+ ['내 휴대폰 · 18:40','보안 펄스 작동. 18:00부터 18:30까지의 기억에 접근할 수 없습니다. 고개를 들자 맞은편 사람들도 어리둥절한 표정으로 서로를 바라본다.']]),
+ ...['유 회장의 유일한 혈육으로 알려진 막내딸. 뇌과학 연구원이지만 아버지는 후계자로 생각하지 않는 눈치다.','회장이 입양해 후계자로 키운 아들. 지금은 부회장으로, 가장 유력한 차기 회장 후보다.','유 회장의 전속 비서. 초대장 발송부터 오늘 승계식 준비까지 직접 맡았다.','유 회장과 오르비스를 세운 전 기술이사. 15년 전 회사를 떠난 뒤로 두 사람의 사이가 좋지 않다.','작은 꽃집을 운영한다. 다른 참석자들과 달리 회사와 어떤 인연으로 초대받았는지 알려지지 않았다.'].map((text,i)=>[cast[i][0]+(g.me===i?' · 나':'')+'　/　'+cast[i][1],text]),
+ ['18:40 · 공개실','문이 열린다. 경찰 배지를 든 남자가 테이블 앞으로 걸어온다. 정지된 화면에는 ‘오르비스 승계식 · 스위스 요양 중인 회장을 대신해 AI가 진행합니다’라는 안내만 남아 있다.'],
+ ['김 준 경위','“모두 자리에 계십시오. 유태건 회장이 살해됐습니다. 바로 이 저택 집무실에서요.”'],
+ ['유정현','“그게 무슨 소립니까? 아버지는 지금 스위스에서 요양 중이세요.”'],
+ ['김 준 경위','“유감스럽게도 그렇지 않은 모양입니다. 신원 확인과 긴급 부검을 마쳤습니다. 이 자리에 계신 다섯 분 모두 살인 사건의 용의자입니다.”']]
+ const last=step===lines.length-1
  let [speaker,line]=lines[step]
- page('<section class="intro"><div class="row spread"><span class="mono">ORBIS　/　'+(cop?'현장 감식':'기억 손실')+'</span><small>0'+(step+1)+' / 04</small></div><h2>'+(cop?'회장의 집무실':'승계식 공개실')+'</h2><div class="scene"><canvas id="stage" width="640" height="640"></canvas></div><div class="story"><div class="mono">'+speaker+'</div><p>'+line+'</p></div>'+(ready?'<div class="notice center">합류 대기 중　'+g.players.filter(x=>x.ready).length+' / 6</div>':primary(step===3?cop?'공개실로 들어가기':'문 쪽을 바라본다':'다음　→',step===3?"send('ready')":'step++;intro();scrollTo(0,0)'))+'</section>')
+ page('<section class="intro"><div class="row spread"><span class="mono">ORBIS　/　'+(cop?'현장 감식':'기억 손실')+'</span><small>'+String(step+1).padStart(2,'0')+' / '+lines.length+'</small></div><h2>'+(cop&&step<4?'회장의 집무실':'승계식 공개실')+'</h2><div class="scene"><canvas id="stage" width="640" height="640"></canvas></div><div class="story"><div class="mono">'+speaker+'</div><p>'+line+'</p></div>'+(ready?'<div class="notice center">합류 대기 중　'+g.players.filter(x=>x.ready).length+' / 6</div>':primary(last?'탐색 준비 완료':'다음　→',last?"send('ready')":'step++;intro();scrollTo(0,0)'))+'</section>')
 }
 const roomImage=new Image();roomImage.src='/mansion.webp'
 const hair=['#45253a','#483a38','#233457','#162043','#e6ebfa','#26384c','#39445a']
@@ -154,17 +160,17 @@ function frame(ms){
  hud()
  }
  if(ms-lastDraw<30)return;lastDraw=ms
- let c=canvas.getContext('2d'),r=pre?(g.cop?1:0):pos.r
+ let c=canvas.getContext('2d'),r=pre?(g.cop&&step<4?1:0):pos.r
  c.imageSmoothingEnabled=false;c.drawImage(roomImage,(r%2)*512,(r>>1)*512,512,512,0,0,640,640)
  if(pre){
- if(g.cop){
+ if(g.cop&&step<4){
  sprite(c,6,408,406,0,-1,false,false,false);sprite(c,5,245,480,0,1,false,true,false)
  c.fillStyle='#231323';c.fillRect(294,355,65,26);c.fillStyle='#bbc1d6';c.fillRect(335,351,24,30);c.fillStyle='#efe9de';c.beginPath();c.moveTo(264,388);c.lineTo(290,350);c.lineTo(345,344);c.lineTo(372,386);c.fill()
  }else{
- for(let i=0;i<5;i++)sprite(c,i,93+i*113,344+Math.abs(i-2)*45,0,i>2?-1:1,true,i===g.me)
- if(step===3)sprite(c,5,315,525,0,1,false,false,false)
+ for(let i=0;i<5;i++)sprite(c,i,93+i*113,344+Math.abs(i-2)*45,0,i>2?-1:1,true,step>=4&&step<=8?i===step-4:step===11?i===1:i===g.me)
+ if(step>=9)sprite(c,5,315,525,0,1,false,step===10||step===12,true)
  }
- if(step===0&&!g.cop){c.fillStyle='rgba(104,158,254,'+(.07+.05*Math.sin(ms/330))+')';c.fillRect(0,0,640,640)}
+ if(step===2&&!g.cop){c.fillStyle='rgba(104,158,254,'+(.07+.05*Math.sin(ms/330))+')';c.fillRect(0,0,640,640)}
  return
  }
  for(let d of [-1,1]){
@@ -241,7 +247,7 @@ function roster(){box('참가자',g.players.map((p,j)=>'<div class="entry">'+who
 function guide(){box('저택 동선','<p>여섯 방이 원형으로 연결돼 있어요. 좌우 문으로 걸어가거나 문 이름을 누르세요.</p>'+rooms.map((r,i)=>'<div class="entry"><b>'+(i===pos.r?'나　':'')+r+'</b><br>'+[2*i,2*i+1].map(n=>(has(n)?'✓ ':'◇ ')+points[n]).join('　')+'</div>').join('')+'<small>보안실 오른쪽 문은 다시 공개실로 이어집니다.</small>')}
 function checklist(){return g.role[2].map((n,i)=>'<div class="entry">'+(has(n)?'✓ ':'◇ ')+rooms[n>>1]+' · '+points[n]+'<br><small>'+g.role[3][i]+'</small></div>').join('')}
 function missions(){
- box('내 임무','<b>'+who(g.i)+' · '+cast[g.me][1]+'</b><p>'+g.role[0]+'</p><div class="paper">'+g.role[1]+'</div>'+checklist()+primary('개인 기록 읽기','phoneUI()')+button('동선 확인','guide()','full'))
+ box('내 임무',(g.reunited?'<p>✓ 언니의 생사 확인 완료</p>':'')+'<b>'+who(g.i)+' · '+cast[g.me][1]+'</b><p>'+g.role[0]+'</p><div class="paper">'+g.role[1]+'</div>'+checklist()+primary('개인 기록 읽기','phoneUI()')+button('동선 확인','guide()','full'))
 }
 function act(){
  if(change)return
@@ -273,7 +279,7 @@ function phoneUI(){
 function proof(f){return '<div class="proof"><button class="art" style="background-position:'+((f.n%4)*100/3)+'% '+Math.floor(f.n/4)*50+'%" onclick="showProof('+f.n+')"></button><div><b>'+times[f.n]+'　'+points[f.n]+'</b><p>'+f.text+'</p></div></div>'}
 function showProof(n){
  let f=g.found.find(a=>a.n===n);if(!f)return
- box(points[n],'<div class="heroArt">'+art(n)+'</div><div class="mono">'+times[n]+'　/　'+rooms[n>>1]+'</div><p>'+f.text+'</p>'+(g.role[2].includes(n)?'<div class="paper">개인 기록 · 나만 볼 수 있음<br>'+(g.phone.find(t=>t.startsWith(points[n]))||'앞선 임무 기록을 찾아야 해독됩니다. 이후 휴대폰에서 확인하세요.')+'</div>':'')+
+ box(points[n],(g.reunited&&[0,4,9].includes(n)?'<div class="notice">언니의 생사 확인 완료 · 다음 목표<br>'+g.role[1]+'</div>':'')+'<div class="heroArt">'+art(n)+'</div><div class="mono">'+times[n]+'　/　'+rooms[n>>1]+'</div><p>'+f.text+'</p>'+(g.role[2].includes(n)?'<div class="paper">개인 기록 · 나만 볼 수 있음<br>'+(g.phone.find(t=>t.startsWith(points[n]))||'앞선 임무 기록을 찾아야 해독됩니다. 이후 휴대폰에서 확인하세요.')+'</div>':'')+
  (f.shared?'<div class="notice">공개 채팅에 공유했습니다.</div>':button('전체에 공개',"send('publish',{n:"+n+"})",'full'))+
  (!g.cop&&!g.hidden&&!f.public&&!g.blocked.includes(n)?button('원본 숨기기 · 1회',"send('hide',{n:"+n+"})",'full danger')+'<small>이미 열람한 사본은 남습니다. 다른 사람은 현장에서 복구할 수 있습니다.</small>':'')+button('수첩으로','bookUI()','full')+primary('계속 탐색','closeBox()'),'proof')
 }
@@ -313,7 +319,7 @@ function confirmChoice(choice){
 }
 function ending(){
  let o=g.outcome
- panel('EPILOGUE　/　01','<h2>'+o.title+'</h2><div class="heroArt">'+art(2)+'</div><div class="paper">내 목표　'+(o.results[g.i].win?'달성':'미달성')+'<br>진범　'+who(o.killer)+'<br>김 준의 지목　'+(o.accused==null?'미결':who(o.accused))+'</div><h3>그날의 30분</h3><p>시한부 선고를 받은 유태건은 해외 요양을 가장했다. 자신의 성공을 재현하고 싶었던 그는 양자 정현에게 경영 경험과 판단을 이식하려 했다. 15년간 후원한 실험 생존자 윤해수의 본명은 정해원, 서원의 언니였다.</p><p>21시 45분 영호가 카메라를 껐다. 49분 정현이 나간 뒤 도희가 아버지를 찾아왔다. 그녀는 자신의 출생을 두고 다투다 아버지가 어머니를 밀쳐 숨지게 한 기억을 되찾았다. 교통사고도 거짓이었다.</p><p>21시 53분 녹취를 빼앗으려는 아버지와 몸싸움을 벌인 도희가 상패를 휘둘렀다. 손잡이, 충격 기록과 출입 센서에 모두 남은 번호는 '+o.badge+'였다. 22시, 이식 절차를 감추려던 회장의 펄스가 범행까지 지웠다.</p><h3>그들의 선택</h3>'+o.lines.map(t=>'<p>'+t+'</p>').join('')+o.results.map((x,i)=>'<div class="entry">'+who(i)+'　'+(x.win?'달성':'미달성')+'<br><small>'+x.detail+'</small></div>').join('')+primary('첫 화면으로','home()'))
+ panel('EPILOGUE　/　01','<h2>'+o.title+'</h2><div class="heroArt">'+art(2)+'</div><div class="paper">내 목표　'+(o.results[g.i].win?'달성':'미달성')+'<br>진범　'+who(o.killer)+'<br>김 준의 지목　'+(o.accused==null?'미결':who(o.accused))+'</div><h3>그날의 30분</h3><p>시한부 선고를 받은 유태건은 해외 요양을 가장했다. 자신의 성공을 재현하고 싶었던 그는 양자 정현에게 경영 경험과 판단을 이식하려 했다. 15년간 후원한 실험 생존자 윤해수의 본명은 정해원, 서원의 언니였다.</p><p>18시 15분 영호가 카메라를 껐다. 19분 정현이 나간 뒤 도희가 아버지를 찾아왔다. 그녀는 자신의 출생을 두고 다투다 아버지가 어머니를 밀쳐 숨지게 한 기억을 되찾았다. 교통사고도 거짓이었다.</p><p>18시 23분 녹취를 빼앗으려는 아버지와 몸싸움을 벌인 도희가 상패를 휘둘렀다. 손잡이, 충격 기록과 출입 센서에 모두 남은 번호는 '+o.badge+'였다. 18시 30분, 이식 절차를 감추려던 회장의 펄스가 범행까지 지웠다.</p><h3>그들의 선택</h3>'+o.lines.map(t=>'<p>'+t+'</p>').join('')+o.results.map((x,i)=>'<div class="entry">'+who(i)+'　'+(x.win?'달성':'미달성')+'<br><small>'+x.detail+'</small></div>').join('')+primary('첫 화면으로','home()'))
 }
 try{session=JSON.parse(sessionStorage.pulse||'null')}catch{}
 if(invite&&session?.code!==invite)setup(false);else{home();if(session)resume()}
